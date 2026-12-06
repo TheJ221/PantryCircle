@@ -24,6 +24,7 @@ class AppUser {
   AppUser copyWith({
     List<String>? householdIds,
     String? currentHouseholdId,
+    bool clearCurrentHousehold = false, // AFTER LEAVING THE LAST HOUSEHOLD
     bool? hidesKitchenSetup,
   }) {
     return AppUser(
@@ -31,7 +32,9 @@ class AppUser {
       name: name,
       email: email,
       householdIds: householdIds ?? this.householdIds,
-      currentHouseholdId: currentHouseholdId ?? this.currentHouseholdId,
+      currentHouseholdId: clearCurrentHousehold
+          ? null
+          : (currentHouseholdId ?? this.currentHouseholdId),
       hidesKitchenSetup: hidesKitchenSetup ?? this.hidesKitchenSetup,
     );
   }

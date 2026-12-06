@@ -28,6 +28,7 @@ class KitchenScreen extends StatelessWidget {
     required this.onOpenUseSoon,
     required this.onOpenShopping,
     required this.onOpenHousehold,
+    required this.header,
   });
 
   final SessionController session;
@@ -37,6 +38,7 @@ class KitchenScreen extends StatelessWidget {
   final VoidCallback onOpenUseSoon;
   final VoidCallback onOpenShopping;
   final VoidCallback onOpenHousehold;
+  final Widget header; // "Unit 3B ▾" AND THE BELL
 
   // OPEN THE INVITE CODE IN A SHEET FROM THE BOTTOM
   void _showInviteSheet(BuildContext context) {
@@ -97,6 +99,17 @@ class KitchenScreen extends StatelessWidget {
 
   // WHAT THE BUDDY SAYS, FROM THE LIVE LIST
   BuddyBubble _buddy(bool showSetup) {
+    // 0 - OFFLINE: SAY THAT CHANGES ARE SAFE ON THE PHONE
+    if (kitchen.isOffline) {
+      return BuddyBubble(
+        mood: BuddyMood.worried,
+        message: 'We’re offline right now.',
+        subMessage: 'Your changes stay on this phone and sync later.',
+        actionLabel: 'Try again now',
+        onAction: kitchen.tryToReconnect,
+      );
+    }
+
     // 1 - EMPTY KITCHEN
     if (kitchen.isEmpty) {
       if (showSetup) {
@@ -149,14 +162,18 @@ class KitchenScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([session, kitchen]),
       builder: (context, child) {
-        final household = session.household!;
-        final showSetup = !session.user!.hidesKitchenSetup;
+        // SIGNED OUT, OR JUST LEFT THE LAST HOUSEHOLD: THE APP IS LEAVING
+        final household = session.household;
+        final user = session.user;
+        if (household == null || user == null) {
+          return const SizedBox.shrink();
+        }
+        final showSetup = !user.hidesKitchenSetup;
         final buddy = _buddy(showSetup);
 
-        // 1 - THE TOP: HOUSEHOLD NAME, TITLE AND THE BUDDY
+        // 1 - THE TOP: HOUSEHOLD SWITCHER AND BELL, TITLE AND THE BUDDY
         final children = <Widget>[
-          Text(household.name, style: AppText.titleS),
-          const SizedBox(height: 4),
+          header,
           Text('Kitchen', style: AppText.display),
           const SizedBox(height: 14),
           AnimatedSwitcher(
@@ -240,7 +257,7 @@ class KitchenScreen extends StatelessWidget {
         return SafeArea(
           bottom: false,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 170),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 170),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: children,
           ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
@@ -15,6 +17,7 @@ class SessionController extends ChangeNotifier {
 
   AppUser? _user;
   Household? _household;
+  StreamSubscription<Household?>? _householdSubscription;
   bool _isBusy = false;
   String? _errorMessage;
 
@@ -50,6 +53,7 @@ class SessionController extends ChangeNotifier {
       _user = null;
       _household = null;
     }
+    _followHousehold();
     notifyListeners();
   }
 
@@ -69,6 +73,7 @@ class SessionController extends ChangeNotifier {
 
       // 3 - LOAD THEIR PROFILE AND KITCHEN
       await _loadUserAndHousehold(firebaseUser);
+      _followHousehold();
       return true;
     } catch (error) {
       debugPrint('SIGN IN FAILED: $error');
@@ -86,6 +91,7 @@ class SessionController extends ChangeNotifier {
     await _authService.signOut();
     _user = null;
     _household = null;
+    _followHousehold();
     notifyListeners();
   }
 
@@ -108,7 +114,116 @@ class SessionController extends ChangeNotifier {
       currentHouseholdId: household.id,
     );
     _household = household;
+    _followHousehold();
     notifyListeners();
+  }
+
+  // "Your households" SHEET: SHOW ANOTHER KITCHEN
+  void switchHousehold(Household household) {
+    final currentUser = _user;
+    if (currentUser == null || household.id == _household?.id) {
+      return;
+    }
+
+    // 1 - CHANGE THE SCREEN RIGHT AWAY (KITCHEN AND SHOPPING FOLLOW THIS)
+    _user = currentUser.copyWith(currentHouseholdId: household.id);
+    _household = household;
+    _followHousehold();
+    notifyListeners();
+
+    // 2 - REMEMBER IT FOR NEXT TIME THE APP OPENS (NOT AWAITED, WORKS OFFLINE)
+    _database.setCurrentHousehold(currentUser.uid, household.id).catchError((
+      Object error,
+    ) {
+      debugPrint('SAVING CURRENT HOUSEHOLD FAILED: $error');
+    });
+  }
+
+  // "Leave household": RETURNS TRUE WHEN ANOTHER KITCHEN IS LEFT TO SHOW
+  Future<bool> leaveHousehold() async {
+    final currentUser = _user;
+    final leaving = _household;
+    if (currentUser == null || leaving == null) {
+      return false;
+    }
+
+    // 1 - THE HOUSEHOLDS THAT ARE LEFT, AND WHICH ONE TO SHOW NEXT
+    final householdIds = currentUser.householdIds
+        .where((householdId) => householdId != leaving.id)
+        .toList();
+    String? nextHouseholdId;
+    if (householdIds.isNotEmpty) {
+      nextHouseholdId = householdIds.first;
+    }
+
+    // 2 - SAVE IT (NOT AWAITED: FIRESTORE SENDS IT LATER IF OFFLINE)
+    _database
+        .leaveHousehold(
+          householdId: leaving.id,
+          uid: currentUser.uid,
+          nextHouseholdId: nextHouseholdId,
+        )
+        .catchError((Object error) {
+          debugPrint('LEAVING HOUSEHOLD FAILED: $error');
+        });
+
+    // 3 - LOAD THE NEXT KITCHEN, IF THERE IS ONE
+    Household? nextHousehold;
+    if (nextHouseholdId != null) {
+      try {
+        nextHousehold = await _database.loadHousehold(nextHouseholdId);
+      } catch (error) {
+        debugPrint('LOADING NEXT HOUSEHOLD FAILED: $error');
+      }
+    }
+
+    // 4 - SHOW IT (OR NOTHING, SO THE APP GOES BACK TO SETUP)
+    if (nextHousehold == null) {
+      _user = currentUser.copyWith(
+        householdIds: householdIds,
+        clearCurrentHousehold: true,
+      );
+    } else {
+      _user = currentUser.copyWith(
+        householdIds: householdIds,
+        currentHouseholdId: nextHousehold.id,
+      );
+    }
+    _household = nextHousehold;
+    _followHousehold();
+    notifyListeners();
+    return nextHousehold != null;
+  }
+
+  // KEEP THE HOUSEHOLD ON SCREEN UP TO DATE (A NEW BUDDY, A NEW NAME)
+  void _followHousehold() {
+    _householdSubscription?.cancel();
+    _householdSubscription = null;
+    final householdId = _household?.id;
+    if (householdId == null) {
+      return;
+    }
+    _householdSubscription = _database
+        .watchHousehold(householdId)
+        .listen(
+          (household) {
+            // IGNORE AN OLD HOUSEHOLD AFTER A SWITCH, OR ONE THAT WAS DELETED
+            if (household == null || household.id != _household?.id) {
+              return;
+            }
+            _household = household;
+            notifyListeners();
+          },
+          onError: (Object error) {
+            debugPrint('WATCHING HOUSEHOLD FAILED: $error');
+          },
+        );
+  }
+
+  @override
+  void dispose() {
+    _householdSubscription?.cancel();
+    super.dispose();
   }
 
   // "Skip" ON THE SET UP CARD HIDES IT, "Undo" BRINGS IT BACK

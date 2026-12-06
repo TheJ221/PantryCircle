@@ -21,6 +21,7 @@ class KitchenController extends ChangeNotifier {
   final SessionController _session;
 
   String? _householdId;
+  String _memberIdsSeen = ''; // TO NOTICE WHEN A BUDDY JOINS OR LEAVES
   StreamSubscription<ItemsUpdate>? _itemsSubscription;
 
   List<PantryItem> _items = [];
@@ -28,12 +29,18 @@ class KitchenController extends ChangeNotifier {
   bool _isLoading = true;
   bool _waitingToSync = false;
 
+  // OFFLINE: ONLY AFTER THE SERVER HAS BEEN OUT OF REACH FOR A FEW SECONDS,
+  // SO OPENING THE APP (WHICH SHOWS THE PHONE'S COPY FIRST) DOESN'T FLASH IT
+  bool _isOffline = false;
+  Timer? _offlineTimer;
+
   StoragePlace? _filter; // NULL = ALL
   String _search = '';
 
   List<PantryItem> get items => _items;
   bool get isLoading => _isLoading;
   bool get waitingToSync => _waitingToSync;
+  bool get isOffline => _isOffline;
   bool get isEmpty => _items.isEmpty;
   String get householdName => _session.household?.name ?? '';
   StoragePlace? get filter => _filter;
@@ -46,10 +53,18 @@ class KitchenController extends ChangeNotifier {
 
   // START (OR RESTART) THE LIVE LIST WHEN THE HOUSEHOLD CHANGES
   void _followHousehold() {
-    final householdId = _session.household?.id;
+    final household = _session.household;
+    final householdId = household?.id;
     if (householdId == _householdId) {
+      // SAME KITCHEN, BUT A BUDDY JOINED OR LEFT: RELOAD THE NAMES
+      final memberIds = household?.memberIds.join(',') ?? '';
+      if (householdId != null && memberIds != _memberIdsSeen) {
+        _memberIdsSeen = memberIds;
+        _loadMembers(householdId);
+      }
       return;
     }
+    _memberIdsSeen = household?.memberIds.join(',') ?? '';
 
     // 1 - STOP LISTENING TO THE OLD HOUSEHOLD
     _itemsSubscription?.cancel();
@@ -70,6 +85,7 @@ class KitchenController extends ChangeNotifier {
             _items = update.items;
             _waitingToSync = update.waitingToSync;
             _isLoading = false;
+            _noticeConnection(update.fromPhoneOnly);
             notifyListeners();
           },
           onError: (Object error) {
@@ -89,7 +105,12 @@ class KitchenController extends ChangeNotifier {
       if (householdId != _householdId) {
         return;
       }
-      _members = {for (final member in members) member.uid: member};
+      // ONLY PEOPLE STILL IN THE HOUSEHOLD (A BUDDY WHO LEFT KEEPS THEIR CARD)
+      final memberIds = _session.household?.memberIds ?? [];
+      _members = {
+        for (final member in members)
+          if (memberIds.contains(member.uid)) member.uid: member,
+      };
       notifyListeners();
     } catch (error) {
       debugPrint('LOADING BUDDIES FAILED: $error');
@@ -98,6 +119,36 @@ class KitchenController extends ChangeNotifier {
 
   // EVERY BUDDY IN THE HOUSEHOLD, OLDEST FIRST (FOR THE AVATARS)
   List<Member> get members => _members.values.toList();
+
+  // OFFLINE OR BACK ONLINE
+  void _noticeConnection(bool fromPhoneOnly) {
+    // 1 - BACK ONLINE: SAY SO RIGHT AWAY
+    if (!fromPhoneOnly) {
+      _offlineTimer?.cancel();
+      _offlineTimer = null;
+      _isOffline = false;
+      return;
+    }
+
+    // 2 - NO SERVER: WAIT A MOMENT BEFORE CALLING IT OFFLINE
+    if (_isOffline || _offlineTimer != null) {
+      return;
+    }
+    _offlineTimer = Timer(const Duration(seconds: 3), () {
+      _offlineTimer = null;
+      _isOffline = true;
+      notifyListeners();
+    });
+  }
+
+  // "Try again now" ON THE OFFLINE BUDDY
+  Future<void> tryToReconnect() async {
+    try {
+      await _database.reconnect();
+    } catch (error) {
+      debugPrint('RECONNECTING FAILED: $error');
+    }
+  }
 
   // THE NAMES OF THE OTHER BUDDIES ("Bea and Carlo")
   List<String> get otherBuddyNames {
@@ -277,6 +328,7 @@ class KitchenController extends ChangeNotifier {
   void dispose() {
     _session.removeListener(_followHousehold);
     _itemsSubscription?.cancel();
+    _offlineTimer?.cancel();
     super.dispose();
   }
 }

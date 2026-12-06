@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
+import 'controllers/households_controller.dart';
 import 'controllers/item_form_controller.dart';
 import 'controllers/kitchen_controller.dart';
+import 'controllers/notifications_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/setup_controller.dart';
 import 'controllers/shopping_controller.dart';
@@ -33,6 +35,11 @@ Future<void> main() async {
     sessionController,
   );
   final shoppingController = ShoppingController(kitchenController);
+  final householdsController = HouseholdsController(
+    pantryDatabase,
+    sessionController,
+  );
+  final notificationsController = NotificationsController(kitchenController);
   final itemFormController = ItemFormController(
     pantryDatabase,
     sessionController,
@@ -47,6 +54,8 @@ Future<void> main() async {
     setup: setupController,
     kitchen: kitchenController,
     shopping: shoppingController,
+    households: householdsController,
+    notifications: notificationsController,
     itemForm: itemFormController,
   );
 

@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
+
+// THE TOP OF KITCHEN, SHOPPING AND HOUSEHOLD:
+// "Unit 3B ▾" OPENS "Your households", THE BELL OPENS NOTIFICATIONS
+class PantryHeader extends StatelessWidget {
+  const PantryHeader({
+    super.key,
+    required this.householdName,
+    required this.hasUnseen,
+    required this.onSwitchHousehold,
+    required this.onNotifications,
+  });
+
+  final String householdName;
+  final bool hasUnseen; // SHOWS THE RED DOT ON THE BELL
+  final VoidCallback onSwitchHousehold;
+  final VoidCallback onNotifications;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        // 1 - THE HOUSEHOLD NAME WITH A SMALL ARROW (UP TO THE BELL)
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              button: true,
+              label: '$householdName. Switch household',
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: onSwitchHousehold,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          householdName,
+                          style: AppText.titleS,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.inkPrimary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+
+        // 2 - THE BELL, WITH A RED DOT WHEN SOMETHING IS NEW
+        Tooltip(
+          message: 'Notifications',
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Material(
+                color: AppColors.surface,
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColors.inkPrimary, width: 2),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onNotifications,
+                  child: const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(
+                      Icons.notifications_none_rounded,
+                      color: AppColors.inkPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              if (hasUnseen)
+                Positioned(
+                  top: -1,
+                  right: -1,
+                  child: Container(
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      color: AppColors.freshUrgent,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.canvas, width: 2),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -58,6 +58,17 @@ class PantryDatabase {
     return Household.fromMap(snapshot.id, data);
   }
 
+  // THE LIVE HOUSEHOLD: A NEW ONE ARRIVES WHEN A BUDDY JOINS OR LEAVES
+  Stream<Household?> watchHousehold(String householdId) {
+    return _households.doc(householdId).snapshots().map((snapshot) {
+      final data = snapshot.data();
+      if (data == null) {
+        return null;
+      }
+      return Household.fromMap(snapshot.id, data);
+    });
+  }
+
   // LOAD THE BUDDIES OF A HOUSEHOLD, OLDEST FIRST
   Future<List<Member>> loadMembers(String householdId) async {
     final snapshot = await _households
@@ -168,6 +179,26 @@ class PantryDatabase {
     await _users.doc(uid).update({'currentHouseholdId': householdId});
   }
 
+  // LEAVE A HOUSEHOLD: TAKE THE USER OFF ITS BUDDY LIST, AND THE HOUSEHOLD OFF
+  // THE USER'S LIST. nextHouseholdId IS THE KITCHEN TO SHOW NEXT (OR NULL)
+  // (THEIR BUDDY CARD STAYS, SO "Joined Oct 27" COMES BACK IF THEY REJOIN.
+  //  SCREENS ONLY SHOW CARDS OF PEOPLE STILL IN memberIds)
+  Future<void> leaveHousehold({
+    required String householdId,
+    required String uid,
+    required String? nextHouseholdId,
+  }) async {
+    final batch = _firestore.batch();
+    batch.update(_households.doc(householdId), {
+      'memberIds': FieldValue.arrayRemove([uid]),
+    });
+    batch.update(_users.doc(uid), {
+      'householdIds': FieldValue.arrayRemove([householdId]),
+      'currentHouseholdId': nextHouseholdId,
+    });
+    await batch.commit();
+  }
+
   // REMEMBER WHETHER THE "Set up your kitchen" CARD IS HIDDEN
   Future<void> setHidesKitchenSetup(String uid, bool hides) async {
     await _users.doc(uid).update({'hidesKitchenSetup': hides});
@@ -195,8 +226,17 @@ class PantryDatabase {
       return ItemsUpdate(
         items: items,
         waitingToSync: snapshot.metadata.hasPendingWrites,
+        fromPhoneOnly: snapshot.metadata.isFromCache,
       );
     });
+  }
+
+  // EVERY ITEM OF A HOUSEHOLD ONCE (FOR THE "Your households" SHEET)
+  Future<List<PantryItem>> loadItems(String householdId) async {
+    final snapshot = await _items(householdId).get();
+    return snapshot.docs
+        .map((document) => PantryItem.fromMap(document.id, document.data()))
+        .toList();
   }
 
   // CREATE: A NEW ITEM GETS A NEW DOCUMENT ID
@@ -233,6 +273,12 @@ class PantryDatabase {
     });
   }
 
+  // "Try again now": DROP THE CONNECTION AND OPEN A FRESH ONE
+  Future<void> reconnect() async {
+    await _firestore.disableNetwork();
+    await _firestore.enableNetwork();
+  }
+
   // KEEP MAKING CODES UNTIL ONE IS NOT TAKEN
   Future<String> _newUnusedInviteCode() async {
     while (true) {
@@ -247,8 +293,13 @@ class PantryDatabase {
 
 // ONE UPDATE OF THE LIVE ITEM LIST
 class ItemsUpdate {
-  const ItemsUpdate({required this.items, required this.waitingToSync});
+  const ItemsUpdate({
+    required this.items,
+    required this.waitingToSync,
+    required this.fromPhoneOnly,
+  });
 
   final List<PantryItem> items;
   final bool waitingToSync; // TRUE WHILE A CHANGE IS ONLY SAVED ON THIS PHONE
+  final bool fromPhoneOnly; // TRUE WHEN THE SERVER CAN'T BE REACHED (OFFLINE)
 }

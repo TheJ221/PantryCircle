@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'app_routes.dart';
+import 'controllers/households_controller.dart';
 import 'controllers/item_form_controller.dart';
 import 'controllers/kitchen_controller.dart';
+import 'controllers/notifications_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/setup_controller.dart';
 import 'controllers/shopping_controller.dart';
@@ -23,6 +25,8 @@ class PantryCircleApp extends StatelessWidget {
     required this.setup,
     required this.kitchen,
     required this.shopping,
+    required this.households,
+    required this.notifications,
     required this.itemForm,
   });
 
@@ -30,6 +34,8 @@ class PantryCircleApp extends StatelessWidget {
   final SetupController setup;
   final KitchenController kitchen;
   final ShoppingController shopping;
+  final HouseholdsController households;
+  final NotificationsController notifications;
   final ItemFormController itemForm;
 
   Widget _homeShell() {
@@ -37,6 +43,8 @@ class PantryCircleApp extends StatelessWidget {
       session: session,
       kitchen: kitchen,
       shopping: shopping,
+      households: households,
+      notifications: notifications,
       itemForm: itemForm,
     );
   }

@@ -23,11 +23,16 @@ class BuddyBubble extends StatelessWidget {
     required this.mood,
     required this.message,
     this.subMessage,
+    this.actionLabel,
+    this.onAction,
   });
 
   final BuddyMood mood;
   final String message;
   final String? subMessage; // THE QUIETER SECOND LINE
+  final String?
+  actionLabel; // A BLUE LINK UNDER IT, FOR EXAMPLE "Try again now"
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +64,20 @@ class BuddyBubble extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(subMessage!, style: AppText.caption),
                 ],
+                if (actionLabel != null)
+                  InkWell(
+                    onTap: onAction,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        actionLabel!,
+                        style: AppText.label.copyWith(
+                          color: AppColors.brandPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

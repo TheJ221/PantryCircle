@@ -20,10 +20,12 @@ class ShoppingScreen extends StatelessWidget {
     super.key,
     required this.shopping,
     required this.onBackToKitchen,
+    required this.header,
   });
 
   final ShoppingController shopping;
   final VoidCallback onBackToKitchen;
+  final Widget header; // "Unit 3B ▾" AND THE BELL
 
   // "Restock": ASK FOR THE NEW COUNT AND DATE, SAVE, THEN OFFER UNDO
   Future<void> _restock(BuildContext context, PantryItem item) async {
@@ -89,8 +91,7 @@ class ShoppingScreen extends StatelessWidget {
 
         // 2 - THE TOP OF THE PAGE
         final children = <Widget>[
-          Text(shopping.householdName, style: AppText.titleS),
-          const SizedBox(height: 4),
+          header,
           Text('Shopping', style: AppText.display),
           const SizedBox(height: 14),
           AnimatedSwitcher(
@@ -151,7 +152,7 @@ class ShoppingScreen extends StatelessWidget {
         return SafeArea(
           bottom: false,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
             children: children,
           ),
         );

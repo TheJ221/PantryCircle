@@ -15,10 +15,13 @@ class InviteCard extends StatefulWidget {
     super.key,
     required this.householdName,
     required this.inviteCode,
+    this.header,
   });
 
   final String householdName;
   final String inviteCode;
+  final Widget?
+  header; // HOUSEHOLD TAB: THE NAME AND "3 buddies · since Oct 26"
 
   @override
   State<InviteCard> createState() => _InviteCardState();
@@ -75,6 +78,18 @@ class _InviteCardState extends State<InviteCard> {
       ),
       child: Column(
         children: [
+          // THE HOUSEHOLD, WHEN THE CARD SHOWS ONE
+          if (widget.header != null) ...[
+            widget.header!,
+            const SizedBox(height: 14),
+            const Divider(
+              height: 2,
+              thickness: 1.5,
+              color: AppColors.lineSubtle,
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // TITLE
           Text(
             'INVITE CODE',
