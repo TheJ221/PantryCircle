@@ -12,7 +12,20 @@
           "package_name": "edu.ust.group7.pantry_circle"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "501329086909-i5t9ama6jp47o0ntqtd96m43rb1qv59i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.ust.group7.pantry_circle",
+            "certificate_hash": "b62760e43c5493b3b1ac16974bdcb185c382b5f6"
+          }
+        },
+        {
+          "client_id": "501329086909-ca8t126ehvpa92f88bmaouui29tdmicr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBookglculZGC-C0AofX-hqM2jgDuUdZcs"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "501329086909-ca8t126ehvpa92f88bmaouui29tdmicr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
