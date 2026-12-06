@@ -166,6 +166,11 @@ class PantryDatabase {
     await _users.doc(uid).update({'currentHouseholdId': householdId});
   }
 
+  // REMEMBER WHETHER THE "Set up your kitchen" CARD IS HIDDEN
+  Future<void> setHidesKitchenSetup(String uid, bool hides) async {
+    await _users.doc(uid).update({'hidesKitchenSetup': hides});
+  }
+
   // KEEP MAKING CODES UNTIL ONE IS NOT TAKEN
   Future<String> _newUnusedInviteCode() async {
     while (true) {

@@ -102,15 +102,31 @@ class SessionController extends ChangeNotifier {
     }
 
     // 2 - MAKE IT THE KITCHEN ON SCREEN
-    _user = AppUser(
-      uid: currentUser.uid,
-      name: currentUser.name,
-      email: currentUser.email,
+    _user = currentUser.copyWith(
       householdIds: householdIds,
       currentHouseholdId: household.id,
     );
     _household = household;
     notifyListeners();
+  }
+
+  // "Skip" ON THE SET UP CARD HIDES IT, "Undo" BRINGS IT BACK
+  Future<void> setHidesKitchenSetup(bool hides) async {
+    final currentUser = _user;
+    if (currentUser == null) {
+      return;
+    }
+
+    // 1 - CHANGE THE SCREEN RIGHT AWAY
+    _user = currentUser.copyWith(hidesKitchenSetup: hides);
+    notifyListeners();
+
+    // 2 - SAVE IT (FIRESTORE KEEPS IT AND SENDS IT LATER IF OFFLINE)
+    try {
+      await _database.setHidesKitchenSetup(currentUser.uid, hides);
+    } catch (error) {
+      debugPrint('SAVING SETUP CARD CHOICE FAILED: $error');
+    }
   }
 
   // LOAD THE USER'S PROFILE (OR MAKE ONE) AND THEIR CURRENT KITCHEN

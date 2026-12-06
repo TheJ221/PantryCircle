@@ -6,6 +6,7 @@ class AppUser {
   final String email;
   final List<String> householdIds; // EVERY HOUSEHOLD THEY BELONG TO
   final String? currentHouseholdId; // THE KITCHEN SHOWING RIGHT NOW
+  final bool hidesKitchenSetup; // TRUE AFTER "Skip" ON THE SET UP CARD
 
   const AppUser({
     required this.uid,
@@ -13,10 +14,27 @@ class AppUser {
     required this.email,
     this.householdIds = const [],
     this.currentHouseholdId,
+    this.hidesKitchenSetup = false,
   });
 
   // NEW USERS GO THROUGH SETUP FIRST
   bool get hasHousehold => householdIds.isNotEmpty;
+
+  // A COPY WITH SOME FIELDS CHANGED
+  AppUser copyWith({
+    List<String>? householdIds,
+    String? currentHouseholdId,
+    bool? hidesKitchenSetup,
+  }) {
+    return AppUser(
+      uid: uid,
+      name: name,
+      email: email,
+      householdIds: householdIds ?? this.householdIds,
+      currentHouseholdId: currentHouseholdId ?? this.currentHouseholdId,
+      hidesKitchenSetup: hidesKitchenSetup ?? this.hidesKitchenSetup,
+    );
+  }
 
   // TO FIRESTORE
   Map<String, dynamic> toMap() {
@@ -25,6 +43,7 @@ class AppUser {
       'email': email,
       'householdIds': householdIds,
       'currentHouseholdId': currentHouseholdId,
+      'hidesKitchenSetup': hidesKitchenSetup,
     };
   }
 
@@ -41,6 +60,7 @@ class AppUser {
           .map((householdId) => householdId as String)
           .toList(),
       currentHouseholdId: data['currentHouseholdId'] as String?,
+      hidesKitchenSetup: data['hidesKitchenSetup'] as bool? ?? false,
     );
   }
 }
