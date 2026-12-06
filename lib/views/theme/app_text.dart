@@ -7,6 +7,14 @@ import 'app_colors.dart';
 // BALOO 2 FOR TITLES AND NUMBERS, NUNITO FOR EVERYTHING ELSE
 // LINE HEIGHT IN FLUTTER = LINE HEIGHT / FONT SIZE
 class AppText {
+  // THE "PantryCircle" WORDMARK NEXT TO THE LOGO
+  static final TextStyle wordmark = GoogleFonts.baloo2(
+    fontSize: 22,
+    height: 28 / 22,
+    fontWeight: FontWeight.w800,
+    color: AppColors.inkPrimary,
+  );
+
   // TITLES
   static final TextStyle display = GoogleFonts.baloo2(
     fontSize: 34,

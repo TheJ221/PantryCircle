@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// WHO MAY READ AND WRITE WHAT IN PANTRYCIRCLE
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // HELPERS
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(householdId) {
+      return signedIn() &&
+        request.auth.uid in
+          get(/databases/$(database)/documents/households/$(householdId)).data.memberIds;
+    }
+
+    function isMemberAfterWrite(householdId) {
+      return signedIn() &&
+        request.auth.uid in
+          getAfter(/databases/$(database)/documents/households/$(householdId)).data.memberIds;
+    }
+
+    // USERS: ONLY YOU CAN SEE AND CHANGE YOUR OWN PROFILE
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // HOUSEHOLDS
+    match /households/{householdId} {
+      // ANYONE SIGNED IN CAN OPEN ONE HOUSEHOLD BY ITS ID (THEY NEED THE
+      // INVITE CODE TO LEARN THE ID). NOBODY CAN LIST ALL HOUSEHOLDS.
+      allow get: if signedIn();
+
+      // CREATE: YOU MUST BE THE CREATOR AND THE ONLY MEMBER
+      allow create: if signedIn() &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.memberIds == [request.auth.uid];
+
+      // UPDATE: MEMBERS CAN CHANGE IT. SOMEONE JOINING MAY ONLY ADD THEMSELVES
+      allow update: if isMember(householdId) ||
+        (signedIn() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds']) &&
+          request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid]));
+
+      // BUDDIES: READABLE BY ANYONE SIGNED IN (FOR "Bea and Carlo are already in.")
+      // YOU CAN ONLY WRITE YOUR OWN BUDDY CARD, ONCE YOU ARE A MEMBER
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow write: if signedIn() &&
+          request.auth.uid == uid &&
+          isMemberAfterWrite(householdId);
+      }
+
+      // ITEMS: MEMBERS ONLY
+      match /items/{itemId} {
+        allow read, write: if isMember(householdId);
+      }
+    }
+
+    // INVITE CODES: ANYONE SIGNED IN CAN LOOK ONE UP
+    // ONLY A MEMBER OF THE HOUSEHOLD CAN MAKE ITS CODE
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() &&
+        isMemberAfterWrite(request.resource.data.householdId);
+    }
+  }
+}

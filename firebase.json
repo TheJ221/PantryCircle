@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"pantrycircle-420","appId":"1:501329086909:android:416c83255b1c7c054cead4","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"pantrycircle-420","configurations":{"android":"1:501329086909:android:416c83255b1c7c054cead4"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "pantrycircle-420",
+          "appId": "1:501329086909:android:416c83255b1c7c054cead4",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "pantrycircle-420",
+          "configurations": {
+            "android": "1:501329086909:android:416c83255b1c7c054cead4"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

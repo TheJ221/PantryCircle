@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
+import 'controllers/session_controller.dart';
+import 'controllers/setup_controller.dart';
 import 'firebase_options.dart';
+import 'models/auth_service.dart';
+import 'models/pantry_database.dart';
 
 Future<void> main() async {
   // PREPARE FLUTTER AND USE BUNDLED FONTS
@@ -13,6 +17,24 @@ Future<void> main() async {
   // CONNECT TO FIREBASE
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  // CREATE THE DATA SOURCES
+  final authService = AuthService();
+  final pantryDatabase = PantryDatabase();
+  await authService.initialize();
+
+  // GIVE DATA SOURCES TO CONTROLLERS
+  final sessionController = SessionController(authService, pantryDatabase);
+  final setupController = SetupController(pantryDatabase, sessionController);
+
+  // FIND OUT WHO IS SIGNED IN, SO RETURNING BUDDIES SKIP SETUP
+  await sessionController.start();
+
+  // GIVE CONTROLLERS TO APP
+  final pantryApp = PantryCircleApp(
+    session: sessionController,
+    setup: setupController,
+  );
+
   // START APP
-  runApp(const PantryCircleApp());
+  runApp(pantryApp);
 }
