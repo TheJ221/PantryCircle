@@ -22,25 +22,29 @@ class KitchenScreen extends StatelessWidget {
       context: context,
       backgroundColor: AppColors.canvas,
       showDragHandle: true,
+      // LET THE SHEET BE AS TALL AS ITS CONTENT (SMALL PHONES NEED THIS)
+      isScrollControlled: true,
       builder: (sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Invite roommates', style: AppText.titleL),
-              const SizedBox(height: 6),
-              Text(
-                'They join with this code from their own phone.',
-                style: AppText.bodyL.copyWith(color: AppColors.inkSecondary),
-              ),
-              const SizedBox(height: 20),
-              InviteCard(
-                householdName: household.name,
-                inviteCode: household.inviteCode,
-              ),
-            ],
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Invite roommates', style: AppText.titleL),
+                const SizedBox(height: 6),
+                Text(
+                  'They join with this code from their own phone.',
+                  style: AppText.bodyL.copyWith(color: AppColors.inkSecondary),
+                ),
+                const SizedBox(height: 20),
+                InviteCard(
+                  householdName: household.name,
+                  inviteCode: household.inviteCode,
+                ),
+              ],
+            ),
           ),
         );
       },

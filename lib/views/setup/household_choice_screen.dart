@@ -119,6 +119,14 @@ class _OptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1 - SMALL PHONES (UNDER 380 DP WIDE) GET A SMALLER PICTURE AND ARROW,
+    //     SO BOTH CARDS FIT ON THE SCREEN
+    final isSmallPhone = MediaQuery.sizeOf(context).width < 380;
+    final pictureSize = isSmallPhone ? 60.0 : 76.0;
+    final arrowSize = isSmallPhone ? 36.0 : 40.0;
+    final gap = isSmallPhone ? 12.0 : 14.0;
+
+    // 2 - THE CARD
     return Container(
       decoration: chunkyBox(color: color, radius: 26, floating: true),
       child: Material(
@@ -133,20 +141,24 @@ class _OptionCard extends StatelessWidget {
               children: [
                 // PICTURE TILE
                 Container(
-                  width: 76,
-                  height: 76,
-                  padding: const EdgeInsets.all(10),
-                  decoration: chunkyBox(radius: 22),
+                  width: pictureSize,
+                  height: pictureSize,
+                  padding: EdgeInsets.all(isSmallPhone ? 8 : 10),
+                  decoration: chunkyBox(radius: isSmallPhone ? 18 : 22),
                   child: SvgPicture.asset(picture),
                 ),
-                const SizedBox(width: 14),
+                SizedBox(width: gap),
 
-                // TITLE AND SUBTITLE
+                // TITLE (SHRINKS A LITTLE RATHER THAN WRAP) AND SUBTITLE
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: AppText.titleM),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(title, style: AppText.titleM),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
@@ -157,12 +169,12 @@ class _OptionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 14),
+                SizedBox(width: gap),
 
                 // ROUND ARROW
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: arrowSize,
+                  height: arrowSize,
                   decoration: const BoxDecoration(
                     color: AppColors.inkPrimary,
                     shape: BoxShape.circle,

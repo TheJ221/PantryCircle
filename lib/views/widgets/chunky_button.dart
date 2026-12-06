@@ -93,7 +93,14 @@ class ChunkyButton extends StatelessWidget {
       ],
     );
 
-    // 3 - THE TAPPABLE PILL, FADED WHEN IT CAN'T BE PRESSED
+    // 3 - FULL WIDTH BUTTONS CENTER THEIR LABEL, SO THEY NEED LESS SIDE PADDING
+    //     (KEEPS "Copy code" READABLE WHEN TWO BUTTONS SHARE A SMALL ROW)
+    var sidePadding = large ? 24.0 : 18.0;
+    if (fullWidth) {
+      sidePadding = 12;
+    }
+
+    // 4 - THE TAPPABLE PILL, FADED WHEN IT CAN'T BE PRESSED
     final canPress = onPressed != null && !isBusy;
     return AnimatedOpacity(
       opacity: onPressed == null ? 0.45 : 1,
@@ -106,7 +113,7 @@ class ChunkyButton extends StatelessWidget {
           onTap: canPress ? onPressed : null,
           child: Container(
             height: large ? 56 : 44,
-            padding: EdgeInsets.symmetric(horizontal: large ? 24 : 18),
+            padding: EdgeInsets.symmetric(horizontal: sidePadding),
             child: content,
           ),
         ),

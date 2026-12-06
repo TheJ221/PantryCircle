@@ -69,6 +69,9 @@ class _InviteCodeInputState extends State<InviteCodeInput> {
               enableSuggestions: false,
               keyboardType: TextInputType.visiblePassword,
               textCapitalization: TextCapitalization.characters,
+              // KEEP ROOM UNDER THE BOXES IN VIEW ABOVE THE KEYBOARD,
+              // SO "Found it" / "We couldn't find" AND PASTE STAY VISIBLE
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
               inputFormatters: [
                 TextInputFormatter.withFunction((oldValue, newValue) {
                   final cleanCode = InviteCode.clean(newValue.text);

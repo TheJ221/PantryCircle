@@ -18,11 +18,16 @@ class HouseholdReadyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final household = session.household!;
 
+    // SHORT PHONES (UNDER 700 DP TALL) GET A SMALLER BUDDY,
+    // SO COPY AND SHARE ARE VISIBLE WITHOUT SCROLLING
+    final isShortPhone = MediaQuery.sizeOf(context).height < 700;
+    final buddyHeight = isShortPhone ? 84.0 : 127.0;
+
     return SetupPage(
       step: 3,
       showBackButton: false,
       centerText: true,
-      header: SvgPicture.asset(BuddyMood.excited.picture, height: 127),
+      header: SvgPicture.asset(BuddyMood.excited.picture, height: buddyHeight),
       title: '${household.name} is ready!',
       subtitle: 'Invite your roommates with this code.',
       content: [

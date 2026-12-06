@@ -55,6 +55,8 @@ class ChunkyTextField extends StatelessWidget {
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.done,
           cursorColor: AppColors.brandPrimary,
+          // KEEP THE HELPER OR ERROR LINE IN VIEW ABOVE THE KEYBOARD
+          scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 64),
           style: AppText.bodyL,
           decoration: InputDecoration(
             hintText: hint,
