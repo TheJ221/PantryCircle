@@ -16,6 +16,7 @@ import 'views/setup/join_household_screen.dart';
 import 'views/setup/name_household_screen.dart';
 import 'views/setup/welcome_screen.dart';
 import 'views/theme/app_theme.dart';
+import 'views/widgets/phone_frame.dart';
 
 // THE APP: ONE THEME, EVERY SCREEN BY NAME, AND WHERE IT OPENS
 class PantryCircleApp extends StatelessWidget {
@@ -66,6 +67,8 @@ class PantryCircleApp extends StatelessWidget {
       title: 'PantryCircle',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
+      // IN A WIDE BROWSER WINDOW, KEEP THE PHONE LAYOUT IN THE MIDDLE
+      builder: (context, child) => PhoneFrame(child: child!),
       home: _firstScreen(),
       routes: {
         AppRoutes.welcome: (context) => WelcomeScreen(session: session),

@@ -62,3 +62,6 @@ GEMINI.md
 .github/instructions/
 .github/prompts/
 .github/chatmodes/
+
+# Firebase Hosting deploy cache
+.firebase/

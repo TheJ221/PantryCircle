@@ -12,7 +12,8 @@
         "lib/firebase_options.dart": {
           "projectId": "pantrycircle-420",
           "configurations": {
-            "android": "1:501329086909:android:416c83255b1c7c054cead4"
+            "android": "1:501329086909:android:416c83255b1c7c054cead4",
+            "web": "1:501329086909:web:323302c4d19ffc814cead4"
           }
         }
       }
@@ -20,5 +21,19 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
   }
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../app_links.dart';
 import '../../app_routes.dart';
 import '../../controllers/kitchen_controller.dart';
 import '../../controllers/session_controller.dart';
@@ -35,6 +37,14 @@ class HouseholdScreen extends StatelessWidget {
     final navigator = Navigator.of(context);
     await session.signOut();
     navigator.pushNamedAndRemoveUntil(AppRoutes.welcome, (route) => false);
+  }
+
+  // "Give feedback": OPEN THE TESTER SURVEY IN THE BROWSER
+  Future<void> _openSurvey() async {
+    await launchUrl(
+      Uri.parse(AppLinks.survey),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   // "Leave household": ASK FIRST, BECAUSE THE KITCHEN GOES AWAY
@@ -113,7 +123,19 @@ class HouseholdScreen extends StatelessWidget {
               _BuddyList(members: members, household: household, myUid: myUid),
               const SizedBox(height: 24),
 
-              // 4 - LEAVE AND SIGN OUT
+              // 4 - THE TESTER SURVEY (ONLY WHEN THERE IS A LINK)
+              if (AppLinks.survey.isNotEmpty) ...[
+                ChunkyButton(
+                  label: 'Give feedback',
+                  style: ChunkyButtonStyle.soft,
+                  fullWidth: true,
+                  leading: const Icon(Icons.rate_review_outlined, size: 20),
+                  onPressed: _openSurvey,
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              // 5 - LEAVE AND SIGN OUT
               ChunkyButton(
                 label: 'Leave household',
                 style: ChunkyButtonStyle.danger,
