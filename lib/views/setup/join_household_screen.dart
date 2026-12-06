@@ -29,6 +29,7 @@ class _JoinHouseholdScreenState extends State<JoinHouseholdScreen> {
     super.initState();
     // START FRESH EVERY TIME THE SCREEN OPENS
     widget.setup.clearJoin();
+    widget.setup.startSetup();
   }
 
   @override
@@ -82,7 +83,7 @@ class _JoinHouseholdScreenState extends State<JoinHouseholdScreen> {
         }
 
         return SetupPage(
-          step: 2,
+          step: setup.addingAnother ? null : 2,
           title: 'Join a household',
           subtitle:
               'Ask a roommate for their invite code. They’ll find it in the '

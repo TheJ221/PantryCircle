@@ -62,7 +62,8 @@ class NotificationsController extends ChangeNotifier {
     return _kitchen.useSoonItems.map((item) {
       final days = item.daysLeft!;
       final place = item.storage.label;
-      final date = dayFormat.format(item.expiryDate!);
+      // NO-BREAK SPACES KEEP "Wed, Dec 9" TOGETHER ON ONE LINE
+      final date = dayFormat.format(item.expiryDate!).replaceAll(' ', ' ');
 
       // 1 - THE WORDS FOR HOW CLOSE THE DATE IS
       var kind = NoticeKind.soon;

@@ -39,14 +39,17 @@ class LabelTag extends StatelessWidget {
     return Container(
       height: 20,
       padding: const EdgeInsets.symmetric(horizontal: 7),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
-        kind.name.toUpperCase(),
-        style: AppText.micro.copyWith(color: textColor),
+      // widthFactor 1 KEEPS THE TAG AS NARROW AS ITS WORD
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          kind.name.toUpperCase(),
+          style: AppText.micro.copyWith(color: textColor),
+        ),
       ),
     );
   }

@@ -20,6 +20,13 @@ class _NameHouseholdScreenState extends State<NameHouseholdScreen> {
   final TextEditingController _nameController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // FIRST SETUP, OR ANOTHER HOUSEHOLD FROM INSIDE THE APP?
+    widget.setup.startSetup();
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     super.dispose();
@@ -47,7 +54,7 @@ class _NameHouseholdScreenState extends State<NameHouseholdScreen> {
       listenable: widget.setup,
       builder: (context, child) {
         return SetupPage(
-          step: 2,
+          step: widget.setup.addingAnother ? null : 2,
           title: 'Name your household',
           subtitle: 'Pick something everyone will recognise.',
           content: [

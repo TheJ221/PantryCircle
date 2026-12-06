@@ -185,33 +185,40 @@ class _HomeShellState extends State<HomeShell> {
     return ListenableBuilder(
       listenable: widget.kitchen,
       builder: (context, child) {
+        final tabs = [
+          KitchenScreen(
+            session: widget.session,
+            kitchen: widget.kitchen,
+            onAddItem: _addItem,
+            onEditItem: _editItem,
+            onOpenUseSoon: _openUseSoon,
+            onOpenShopping: () => _showTab(1),
+            onOpenHousehold: () => _showTab(2),
+            header: _header(),
+          ),
+          ShoppingScreen(
+            shopping: widget.shopping,
+            onBackToKitchen: () => _showTab(0),
+            header: _header(),
+          ),
+          HouseholdScreen(
+            session: widget.session,
+            kitchen: widget.kitchen,
+            header: _header(),
+            onLeft: _afterLeaving,
+          ),
+        ];
+
         return Scaffold(
           // LET THE PAGES SCROLL BEHIND THE FLOATING NAV BAR
           extendBody: true,
-          body: IndexedStack(
-            index: _selectedTab,
+          // ALL 3 TABS STAY BUILT (SO SCROLL AND SEARCH ARE KEPT);
+          // THE CHOSEN ONE FADES IN ON TOP
+          body: Stack(
+            fit: StackFit.expand,
             children: [
-              KitchenScreen(
-                session: widget.session,
-                kitchen: widget.kitchen,
-                onAddItem: _addItem,
-                onEditItem: _editItem,
-                onOpenUseSoon: _openUseSoon,
-                onOpenShopping: () => _showTab(1),
-                onOpenHousehold: () => _showTab(2),
-                header: _header(),
-              ),
-              ShoppingScreen(
-                shopping: widget.shopping,
-                onBackToKitchen: () => _showTab(0),
-                header: _header(),
-              ),
-              HouseholdScreen(
-                session: widget.session,
-                kitchen: widget.kitchen,
-                header: _header(),
-                onLeft: _afterLeaving,
-              ),
+              for (var index = 0; index < tabs.length; index++)
+                _FadingTab(isShown: index == _selectedTab, child: tabs[index]),
             ],
           ),
           floatingActionButton: addButton,
@@ -222,6 +229,36 @@ class _HomeShellState extends State<HomeShell> {
           ),
         );
       },
+    );
+  }
+}
+
+// ONE TAB: FADES AND LIFTS IN WHEN CHOSEN, AND CAN'T BE TAPPED WHILE HIDDEN
+class _FadingTab extends StatelessWidget {
+  const _FadingTab({required this.isShown, required this.child});
+
+  final bool isShown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const duration = Duration(milliseconds: 220);
+    return IgnorePointer(
+      ignoring: !isShown,
+      child: ExcludeSemantics(
+        excluding: !isShown,
+        child: AnimatedOpacity(
+          opacity: isShown ? 1 : 0,
+          duration: duration,
+          curve: Curves.easeOut,
+          child: AnimatedSlide(
+            offset: isShown ? Offset.zero : const Offset(0, 0.015),
+            duration: duration,
+            curve: Curves.easeOut,
+            child: TickerMode(enabled: isShown, child: child),
+          ),
+        ),
+      ),
     );
   }
 }

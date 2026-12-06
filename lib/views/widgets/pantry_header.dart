@@ -85,10 +85,14 @@ class PantryHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              if (hasUnseen)
-                Positioned(
-                  top: -1,
-                  right: -1,
+              // THE RED DOT POPS IN AND SHRINKS AWAY
+              Positioned(
+                top: -1,
+                right: -1,
+                child: AnimatedScale(
+                  scale: hasUnseen ? 1 : 0,
+                  duration: const Duration(milliseconds: 250),
+                  curve: hasUnseen ? Curves.easeOutBack : Curves.easeIn,
                   child: Container(
                     width: 13,
                     height: 13,
@@ -99,6 +103,7 @@ class PantryHeader extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),

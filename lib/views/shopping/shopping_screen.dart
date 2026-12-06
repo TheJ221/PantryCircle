@@ -1,7 +1,4 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../controllers/shopping_controller.dart';
 import '../../models/pantry_item.dart';
@@ -10,6 +7,7 @@ import '../theme/app_text.dart';
 import '../theme/chunky_box.dart';
 import '../widgets/buddy_bubble.dart';
 import '../widgets/chunky_button.dart';
+import '../widgets/empty_picture.dart';
 import '../widgets/item_row.dart';
 import '../widgets/undo_snack_bar.dart';
 import 'restock_sheet.dart';
@@ -172,49 +170,9 @@ class _AllStocked extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 24),
-        SizedBox(
-          width: 180,
-          height: 180,
-          child: CustomPaint(
-            painter: _DashedCirclePainter(),
-            child: Center(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // THE BASKET ON A FLOATING WHITE TILE
-                  Container(
-                    width: 96,
-                    height: 96,
-                    padding: const EdgeInsets.all(18),
-                    decoration: chunkyBox(radius: 24, floating: true),
-                    child: SvgPicture.asset('assets/nav/shopping.svg'),
-                  ),
-                  // THE GREEN TICK
-                  Positioned(
-                    right: -12,
-                    bottom: -12,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.freshOk,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.inkPrimary,
-                          width: 2,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        size: 22,
-                        color: AppColors.surface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        const EmptyPicture(
+          picture: 'assets/nav/shopping.svg',
+          badgeIcon: Icons.check_rounded,
         ),
         const SizedBox(height: 20),
         ChunkyButton(
@@ -225,31 +183,4 @@ class _AllStocked extends StatelessWidget {
       ],
     );
   }
-}
-
-// A MINT CIRCLE WITH A DASHED INK OUTLINE
-class _DashedCirclePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.width / 2 - 1;
-
-    // 1 - THE MINT FILL
-    canvas.drawCircle(center, radius, Paint()..color = AppColors.freshOkSoft);
-
-    // 2 - THE DASHES: 40 SHORT ARCS AROUND THE CIRCLE
-    final outline = Paint()
-      ..color = AppColors.inkPrimary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    const dashCount = 40;
-    const step = 2 * pi / dashCount;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    for (var index = 0; index < dashCount; index++) {
-      canvas.drawArc(rect, index * step, step * 0.55, false, outline);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedCirclePainter oldDelegate) => false;
 }

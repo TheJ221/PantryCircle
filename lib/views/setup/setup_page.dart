@@ -20,7 +20,7 @@ class SetupPage extends StatelessWidget {
     this.bottomButton,
   });
 
-  final int step; // 1, 2 OR 3
+  final int? step; // 1, 2 OR 3, OR NULL TO HIDE THE STEP BAR
   final String title;
   final String? subtitle;
   final bool showBackButton;
@@ -62,9 +62,11 @@ class SetupPage extends StatelessWidget {
                       const SizedBox(height: 24),
                     ],
 
-                    // STEP BAR
-                    StepProgress(done: step, label: 'Step $step of 3'),
-                    const SizedBox(height: 28),
+                    // STEP BAR (NOT WHEN ADDING ANOTHER HOUSEHOLD)
+                    if (step != null) ...[
+                      StepProgress(done: step!, label: 'Step $step of 3'),
+                      const SizedBox(height: 28),
+                    ],
 
                     // OPTIONAL HEADER
                     if (header != null) ...[

@@ -83,11 +83,12 @@ class ChunkyButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (beforeLabel != null) ...[beforeLabel, const SizedBox(width: 8)],
+        // WITH BIG SYSTEM TEXT, THE LABEL SHRINKS A LITTLE INSTEAD OF
+        // BEING CUT OFF ("Copy c...")
         Flexible(
-          child: Text(
-            label,
-            style: labelStyle,
-            overflow: TextOverflow.ellipsis,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: labelStyle, maxLines: 1),
           ),
         ),
       ],

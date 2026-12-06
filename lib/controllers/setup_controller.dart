@@ -19,6 +19,7 @@ class SetupController extends ChangeNotifier {
 
   bool _isBusy = false;
   String? _nameError;
+  bool _addingAnother = false; // OPENED FROM "Your households", NOT FIRST SETUP
 
   String _code = '';
   JoinStep _joinStep = JoinStep.typing;
@@ -30,6 +31,14 @@ class SetupController extends ChangeNotifier {
   String get code => _code;
   JoinStep get joinStep => _joinStep;
   Household? get foundHousehold => _foundHousehold;
+  bool get addingAnother => _addingAnother;
+
+  // CALLED WHEN "Name your household" OR "Join a household" OPENS.
+  // ALREADY IN A KITCHEN MEANS THIS IS AN EXTRA ONE, SO THE SCREENS
+  // HIDE "Step 2 of 3"
+  void startSetup() {
+    _addingAnother = _session.hasHousehold;
+  }
 
   // CREATING
 

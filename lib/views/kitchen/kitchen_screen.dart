@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../theme/chunky_box.dart';
 import '../widgets/buddy_bubble.dart';
+import '../widgets/empty_picture.dart';
 import '../widgets/glance_cards.dart';
 import '../widgets/invite_card.dart';
 import '../widgets/item_row.dart';
@@ -207,7 +208,7 @@ class KitchenScreen extends StatelessWidget {
                       onSkip: () => _skipSetup(context),
                       onAddItem: onAddItem,
                     )
-                  : const SizedBox(width: double.infinity),
+                  : const _EmptyKitchen(),
             ),
           );
         }
@@ -248,7 +249,9 @@ class KitchenScreen extends StatelessWidget {
 
           // NOTHING MATCHES THE SEARCH OR FILTER
           if (shownCount == 0) {
-            children.add(_NothingFound(search: kitchen.search));
+            children.add(
+              _NothingFound(search: kitchen.search, filter: kitchen.filter),
+            );
           }
         }
 
@@ -492,7 +495,13 @@ class _PlaceSection extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             child: Material(
               color: AppColors.surface,
-              child: Column(children: rows),
+              // ADDING OR REMOVING AN ITEM GROWS OR SHRINKS THE CARD SMOOTHLY
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: Column(children: rows),
+              ),
             ),
           ),
         ),
@@ -501,24 +510,73 @@ class _PlaceSection extends StatelessWidget {
   }
 }
 
-// NO RESULTS FOR THE SEARCH OR FILTER
+// NO RESULTS: "Nothing matches “eggs”" OR "Nothing in the pantry yet"
 class _NothingFound extends StatelessWidget {
-  const _NothingFound({required this.search});
+  const _NothingFound({required this.search, required this.filter});
 
   final String search;
+  final StoragePlace? filter; // NULL = ALL
 
   @override
   Widget build(BuildContext context) {
-    var message = 'Nothing here yet.';
-    if (search.trim().isNotEmpty) {
-      message = 'Nothing matches “${search.trim()}”.';
+    // 1 - SEARCHING: A MAGNIFIER ON THE KITCHEN
+    final searchText = search.trim();
+    var picture = 'assets/nav/kitchen.svg';
+    var badgeIcon = Icons.search_rounded;
+    var message = 'Nothing matches “$searchText”.';
+    var hint = 'Check the spelling.';
+    if (filter != null) {
+      hint = 'Check the spelling, or look in All.';
     }
+
+    // 2 - A PLACE WITH NOTHING IN IT: A PLUS ON THAT PLACE
+    if (searchText.isEmpty) {
+      final place = filter ?? StoragePlace.fridge;
+      picture = place.picture;
+      badgeIcon = Icons.add_rounded;
+      message = 'Nothing in the ${place.label.toLowerCase()} yet.';
+      hint = 'Tap Add item to put something there.';
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Text(
-        message,
-        textAlign: TextAlign.center,
-        style: AppText.bodyM.copyWith(color: AppColors.inkSecondary),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        children: [
+          EmptyPicture(
+            picture: picture,
+            badgeIcon: badgeIcon,
+            badgeColor: AppColors.brandPrimary,
+            size: 130,
+          ),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center, style: AppText.titleS),
+          const SizedBox(height: 4),
+          Text(
+            hint,
+            textAlign: TextAlign.center,
+            style: AppText.bodyM.copyWith(color: AppColors.inkSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// AN EMPTY KITCHEN AFTER "Skip": A FRIDGE WITH A PLUS
+// (THE BUDDY ALREADY SAYS WHAT TO DO, AND "Add item" IS RIGHT BELOW)
+class _EmptyKitchen extends StatelessWidget {
+  const _EmptyKitchen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Center(
+        child: EmptyPicture(
+          picture: StoragePlace.fridge.picture,
+          badgeIcon: Icons.add_rounded,
+          badgeColor: AppColors.brandPrimary,
+        ),
       ),
     );
   }

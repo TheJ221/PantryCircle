@@ -108,30 +108,41 @@ class _NavTab extends StatelessWidget {
           ),
           child: icon,
         ),
-        if (badgeCount > 0)
-          Positioned(
-            right: -4,
-            top: -5,
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 20),
-              height: 18,
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.freshUrgent,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.inkPrimary, width: 2),
-              ),
-              child: Text(
-                '$badgeCount',
-                style: AppText.micro.copyWith(
-                  color: AppColors.surface,
-                  fontSize: 11,
-                  height: 1,
-                ),
-              ),
-            ),
+        // THE BADGE POPS IN, AND POPS AGAIN WHEN THE COUNT CHANGES
+        Positioned(
+          right: -4,
+          top: -5,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              return ScaleTransition(scale: animation, child: child);
+            },
+            child: badgeCount > 0
+                ? Container(
+                    key: ValueKey(badgeCount),
+                    constraints: const BoxConstraints(minWidth: 20),
+                    height: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.freshUrgent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.inkPrimary, width: 2),
+                    ),
+                    child: Text(
+                      '$badgeCount',
+                      style: AppText.micro.copyWith(
+                        color: AppColors.surface,
+                        fontSize: 11,
+                        height: 1,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey(0)),
           ),
+        ),
       ],
     );
 

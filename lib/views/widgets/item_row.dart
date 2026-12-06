@@ -74,36 +74,55 @@ class ItemRow extends StatelessWidget {
 
             // NAME, AMOUNT AND TAG
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // BIG SYSTEM TEXT LEAVES NO ROOM FOR "Yogurt OUT" ON ONE
+                  // LINE, SO THE TAG GOES ON ITS OWN LINE UNDER THE DETAIL
+                  // (ANDROID GROWS BIG TEXT LESS THAN SMALL TEXT, SO MEASURE
+                  //  HOW MUCH 14 PX BODY TEXT GROWS)
+                  final textGrowth =
+                      MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final roomNeeded = 100 * textGrowth;
+                  final tagOnNameLine =
+                      tagBesideName && constraints.maxWidth >= roomNeeded;
+                  final tagOnOwnLine = tagBesideName && !tagOnNameLine;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          item.name,
-                          style: AppText.bodyStrong,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.name,
+                              style: AppText.bodyStrong,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (tagWidget != null && tagOnNameLine) ...[
+                            const SizedBox(width: 8),
+                            tagWidget,
+                          ],
+                        ],
                       ),
-                      if (tagWidget != null && tagBesideName) ...[
-                        const SizedBox(width: 8),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Flexible(child: detailText),
+                          if (tagWidget != null && !tagBesideName) ...[
+                            const SizedBox(width: 8),
+                            tagWidget,
+                          ],
+                        ],
+                      ),
+                      if (tagWidget != null && tagOnOwnLine) ...[
+                        const SizedBox(height: 4),
                         tagWidget,
                       ],
                     ],
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Flexible(child: detailText),
-                      if (tagWidget != null && !tagBesideName) ...[
-                        const SizedBox(width: 8),
-                        tagWidget,
-                      ],
-                    ],
-                  ),
-                ],
+                  );
+                },
               ),
             ),
             const SizedBox(width: 8),

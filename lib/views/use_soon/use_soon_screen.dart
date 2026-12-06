@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../theme/chunky_box.dart';
 import '../widgets/buddy_bubble.dart';
+import '../widgets/empty_picture.dart';
 import '../widgets/item_row.dart';
 import '../widgets/round_icon_button.dart';
 
@@ -125,6 +126,15 @@ class UseSoonScreen extends StatelessWidget {
                   mood: BuddyMood.sleepy,
                   message: 'Nothing to use up soon.',
                   subMessage: 'Items show up here 3 days before their date.',
+                ),
+              );
+              children.add(const SizedBox(height: 32));
+              children.add(
+                const Center(
+                  child: EmptyPicture(
+                    picture: 'assets/storage/fridge.svg',
+                    badgeIcon: Icons.check_rounded,
+                  ),
                 ),
               );
             } else {

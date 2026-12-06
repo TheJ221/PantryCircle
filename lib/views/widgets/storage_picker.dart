@@ -97,17 +97,25 @@ class _StorageCard extends StatelessWidget {
               children: [
                 SvgPicture.asset(place.picture, width: 40, height: 40),
                 const SizedBox(width: 8),
+                // WITH BIG SYSTEM TEXT, "Pantry" SHRINKS A LITTLE TO FIT
                 Expanded(
-                  child: Text(
-                    place.label,
-                    style: AppText.bodyStrong.copyWith(
-                      color: isSelected
-                          ? AppColors.brandInk
-                          : AppColors.inkPrimary,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        place.label,
+                        maxLines: 1,
+                        style: AppText.bodyStrong.copyWith(
+                          color: isSelected
+                              ? AppColors.brandInk
+                              : AppColors.inkPrimary,
+                        ),
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 6),
                 mark,
               ],
             ),

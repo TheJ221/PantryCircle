@@ -73,7 +73,7 @@ class PantryCircleApp extends StatelessWidget {
         AppRoutes.nameHousehold: (context) => NameHouseholdScreen(setup: setup),
         AppRoutes.joinHousehold: (context) => JoinHouseholdScreen(setup: setup),
         AppRoutes.householdReady: (context) =>
-            HouseholdReadyScreen(session: session),
+            HouseholdReadyScreen(session: session, setup: setup),
         AppRoutes.kitchen: (context) => _homeShell(),
         AppRoutes.itemForm: (context) => ItemFormScreen(form: itemForm),
       },
