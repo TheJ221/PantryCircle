@@ -5,6 +5,7 @@ import 'controllers/item_form_controller.dart';
 import 'controllers/kitchen_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/setup_controller.dart';
+import 'controllers/shopping_controller.dart';
 import 'views/add_item/item_form_screen.dart';
 import 'views/home_shell.dart';
 import 'views/setup/household_choice_screen.dart';
@@ -21,16 +22,23 @@ class PantryCircleApp extends StatelessWidget {
     required this.session,
     required this.setup,
     required this.kitchen,
+    required this.shopping,
     required this.itemForm,
   });
 
   final SessionController session;
   final SetupController setup;
   final KitchenController kitchen;
+  final ShoppingController shopping;
   final ItemFormController itemForm;
 
   Widget _homeShell() {
-    return HomeShell(session: session, kitchen: kitchen, itemForm: itemForm);
+    return HomeShell(
+      session: session,
+      kitchen: kitchen,
+      shopping: shopping,
+      itemForm: itemForm,
+    );
   }
 
   // SIGNED OUT -> WELCOME, NO HOUSEHOLD YET -> SETUP, OTHERWISE -> KITCHEN

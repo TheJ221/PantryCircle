@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../controllers/item_form_controller.dart';
 import '../theme/app_colors.dart';
@@ -10,6 +9,7 @@ import '../widgets/chunky_text_field.dart';
 import '../widgets/number_stepper.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/storage_picker.dart';
+import '../widgets/expiry_button.dart';
 import 'expiry_calendar_sheet.dart';
 
 // 13-16 ADD ITEM AND EDIT ITEM (CREATE AND UPDATE IN CRUD)
@@ -51,10 +51,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final choice = await showExpiryCalendarSheet(
       context,
       date: form.expiryDate,
-      noDate: form.noExpiryDate,
     );
     if (choice != null) {
-      form.expiryChanged(choice.date, choice.noDate);
+      form.expiryChanged(choice.date);
     }
   }
 
@@ -174,15 +173,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                       const SizedBox(height: 18),
 
                       // EXPIRY DATE
-                      Text('Expiry date', style: AppText.label),
+                      Row(
+                        children: [
+                          Text('Expiry date', style: AppText.label),
+                          const SizedBox(width: 6),
+                          Text('(optional)', style: AppText.caption),
+                        ],
+                      ),
                       const SizedBox(height: 8),
-                      _ExpiryButton(
+                      ExpiryButton(
                         date: form.expiryDate,
-                        noDate: form.noExpiryDate,
-                        hasError: form.expiryError != null,
                         onPressed: _pickExpiryDate,
                       ),
-                      _ErrorLine(message: form.expiryError),
                     ],
                   ),
                 ),
@@ -304,85 +306,6 @@ class _RestockHint extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// THE ONE BUTTON THAT OPENS THE CALENDAR
-class _ExpiryButton extends StatelessWidget {
-  const _ExpiryButton({
-    required this.date,
-    required this.noDate,
-    required this.hasError,
-    required this.onPressed,
-  });
-
-  final DateTime? date;
-  final bool noDate;
-  final bool hasError;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    // 1 - WHAT THE BUTTON SAYS
-    var text = 'Pick a date';
-    var textColor = AppColors.inkTertiary;
-    final chosen = date;
-    if (noDate) {
-      text = 'No expiry date';
-      textColor = AppColors.inkPrimary;
-    } else if (chosen != null) {
-      text = DateFormat('EEE, MMM d, y').format(chosen);
-      textColor = AppColors.inkPrimary;
-    }
-
-    // 2 - THE BUTTON
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: hasError ? AppColors.freshUrgent : AppColors.inkPrimary,
-          width: 2,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.brandSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  noDate
-                      ? Icons.all_inclusive_rounded
-                      : Icons.calendar_today_rounded,
-                  size: 18,
-                  color: AppColors.brandPrimary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: AppText.bodyStrong.copyWith(color: textColor),
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.inkTertiary,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

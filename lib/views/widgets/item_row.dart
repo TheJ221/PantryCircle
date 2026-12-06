@@ -8,12 +8,23 @@ import '../theme/app_text.dart';
 import 'fresh_pill.dart';
 import 'label_tag.dart';
 
-// ONE ITEM IN THE KITCHEN LIST: PICTURE, NAME, "3 left", TAG AND FRESHNESS
+// ONE ITEM IN A LIST: PICTURE, NAME, "3 left", TAG AND FRESHNESS
+// SHOPPING AND USE SOON CHANGE THE SMALL LINE AND THE RIGHT SIDE
 class ItemRow extends StatelessWidget {
-  const ItemRow({super.key, required this.item, this.onPressed});
+  const ItemRow({
+    super.key,
+    required this.item,
+    this.onPressed,
+    this.detail,
+    this.trailing,
+    this.tagBesideName = false,
+  });
 
   final PantryItem item;
   final VoidCallback? onPressed; // NULL = NOT TAPPABLE
+  final String? detail; // "1 left · Bea" IN PLACE OF "1 left"
+  final Widget? trailing; // IN PLACE OF THE FRESHNESS PILL
+  final bool tagBesideName; // SHOPPING SHOWS "Milk LOW" ON ONE LINE
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +40,19 @@ class ItemRow extends StatelessWidget {
       tag = TagKind.out;
     }
 
-    // 2 - THE ROW
+    // 2 - THE TAG, AND THE SMALL LINE UNDER THE NAME
+    Widget? tagWidget;
+    if (tag != null) {
+      tagWidget = LabelTag(kind: tag);
+    }
+    final detailText = Text(
+      detail ?? '${item.quantity} left',
+      style: AppText.caption,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+
+    // 3 - THE ROW
     return InkWell(
       onTap: onPressed,
       child: Padding(
@@ -54,19 +77,29 @@ class ItemRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    item.name,
-                    style: AppText.bodyStrong,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.name,
+                          style: AppText.bodyStrong,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (tagWidget != null && tagBesideName) ...[
+                        const SizedBox(width: 8),
+                        tagWidget,
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Text('${item.quantity} left', style: AppText.caption),
-                      if (tag != null) ...[
+                      Flexible(child: detailText),
+                      if (tagWidget != null && !tagBesideName) ...[
                         const SizedBox(width: 8),
-                        LabelTag(kind: tag),
+                        tagWidget,
                       ],
                     ],
                   ),
@@ -75,11 +108,15 @@ class ItemRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
 
-            // FRESHNESS
-            FreshPill(
-              freshness: item.freshness,
-              label: FreshnessRules.pillText(item.expiryDate, DateTime.now()),
-            ),
+            // FRESHNESS (OR A BUTTON, OR AN ARROW)
+            trailing ??
+                FreshPill(
+                  freshness: item.freshness,
+                  label: FreshnessRules.pillText(
+                    item.expiryDate,
+                    DateTime.now(),
+                  ),
+                ),
           ],
         ),
       ),

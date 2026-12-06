@@ -8,26 +8,27 @@ import '../widgets/chunky_button.dart';
 
 // WHAT THE CALENDAR SHEET SENDS BACK
 class ExpiryChoice {
-  const ExpiryChoice({required this.date, required this.noDate});
+  const ExpiryChoice({required this.date});
 
-  final DateTime? date;
-  final bool noDate; // "No expiry date" SWITCHED ON
+  final DateTime? date; // NULL = NO EXPIRY DATE
 }
 
-// 15 EXPIRY DATE: OPENS FROM THE DATE BUTTON ON THE FORM
+// 15 / 21 EXPIRY DATE: OPENS FROM THE DATE BUTTON ON THE FORM OR ON RESTOCK
 // RETURNS NULL WHEN THE SHEET IS CLOSED WITHOUT SETTING ANYTHING
 Future<ExpiryChoice?> showExpiryCalendarSheet(
   BuildContext context, {
   required DateTime? date,
-  required bool noDate,
+  String? backLabel,
 }) {
   return showModalBottomSheet<ExpiryChoice>(
     context: context,
     backgroundColor: AppColors.surface,
-    showDragHandle: true,
+    // STACKED ON RESTOCK, THE "‹ Milk" LINK REPLACES THE HANDLE (SAVES SPACE)
+    showDragHandle: backLabel == null,
     isScrollControlled: true,
+    useSafeArea: true, // A TALL SHEET STOPS BELOW THE STATUS BAR
     builder: (sheetContext) {
-      return ExpiryCalendarSheet(startDate: date, startNoDate: noDate);
+      return ExpiryCalendarSheet(startDate: date, backLabel: backLabel);
     },
   );
 }
@@ -36,11 +37,11 @@ class ExpiryCalendarSheet extends StatefulWidget {
   const ExpiryCalendarSheet({
     super.key,
     required this.startDate,
-    required this.startNoDate,
+    this.backLabel,
   });
 
   final DateTime? startDate;
-  final bool startNoDate;
+  final String? backLabel; // "‹ Milk" WHEN IT OPENS ON TOP OF RESTOCK
 
   @override
   State<ExpiryCalendarSheet> createState() => _ExpiryCalendarSheetState();
@@ -50,7 +51,7 @@ class _ExpiryCalendarSheetState extends State<ExpiryCalendarSheet> {
   late DateTime _today;
   late DateTime _shownMonth; // THE FIRST DAY OF THE MONTH ON SCREEN
   DateTime? _date;
-  late bool _noDate;
+  bool _noDate = false; // "No expiry date" SWITCHED ON, TO CLEAR A DATE
 
   @override
   void initState() {
@@ -58,7 +59,6 @@ class _ExpiryCalendarSheetState extends State<ExpiryCalendarSheet> {
     final now = DateTime.now();
     _today = DateTime(now.year, now.month, now.day);
     _date = widget.startDate;
-    _noDate = widget.startNoDate;
     final firstShown = _date ?? _today;
     _shownMonth = DateTime(firstShown.year, firstShown.month);
   }
@@ -73,30 +73,52 @@ class _ExpiryCalendarSheetState extends State<ExpiryCalendarSheet> {
   @override
   Widget build(BuildContext context) {
     final date = _date;
+    // SMALL PHONES GET A TIGHTER CALENDAR, SO "Set" STAYS ON SCREEN
+    final isShortPhone = MediaQuery.sizeOf(context).height < 700;
     final canGoBack = _shownMonth.isAfter(DateTime(_today.year, _today.month));
 
     // 1 - THE BUTTON SAYS WHAT WILL BE SET
-    var buttonLabel = 'Pick a date';
-    VoidCallback? onSet;
-    if (_noDate) {
-      buttonLabel = 'Save with no date';
-      onSet = () => Navigator.of(
-        context,
-      ).pop(const ExpiryChoice(date: null, noDate: true));
-    } else if (date != null) {
+    // NO DAY PICKED (OR THE SWITCH ON) SAVES IT AS "DOES NOT EXPIRE"
+    var buttonLabel = 'Save with no date';
+    VoidCallback onSet = () =>
+        Navigator.of(context).pop(const ExpiryChoice(date: null));
+    if (!_noDate && date != null) {
       buttonLabel = 'Set ${DateFormat('EEE, MMM d').format(date)}';
-      onSet = () =>
-          Navigator.of(context).pop(ExpiryChoice(date: date, noDate: false));
+      onSet = () => Navigator.of(context).pop(ExpiryChoice(date: date));
     }
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+        padding: EdgeInsets.fromLTRB(
+          22,
+          widget.backLabel == null ? 0 : 12,
+          22,
+          12,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // "‹ Milk" GOES BACK TO THE RESTOCK SHEET
+            if (widget.backLabel != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.brandPrimary,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                  ),
+                  icon: const Icon(Icons.chevron_left_rounded, size: 22),
+                  label: Text(
+                    widget.backLabel!,
+                    style: AppText.label.copyWith(
+                      color: AppColors.brandPrimary,
+                    ),
+                  ),
+                ),
+              ),
             Text('Expiry date', style: AppText.titleM),
-            const SizedBox(height: 16),
+            SizedBox(height: isShortPhone ? 8 : 16),
 
             // 2 - THE CALENDAR (FADED WHILE "No expiry date" IS ON)
             AnimatedOpacity(
@@ -132,6 +154,7 @@ class _ExpiryCalendarSheetState extends State<ExpiryCalendarSheet> {
                       month: _shownMonth,
                       today: _today,
                       selected: date,
+                      rowHeight: isShortPhone ? 40 : 44,
                       onPicked: (day) => setState(() => _date = day),
                     ),
                     const SizedBox(height: 12),
@@ -215,12 +238,14 @@ class _MonthGrid extends StatelessWidget {
     required this.month,
     required this.today,
     required this.selected,
+    required this.rowHeight,
     required this.onPicked,
   });
 
   final DateTime month;
   final DateTime today;
   final DateTime? selected;
+  final double rowHeight; // SHORTER ON SMALL PHONES
   final ValueChanged<DateTime> onPicked;
 
   @override
@@ -267,6 +292,7 @@ class _MonthGrid extends StatelessWidget {
         cells.add(
           Expanded(
             child: _DayCell(
+              height: rowHeight,
               day: day,
               column: column,
               inThisMonth: day.month == month.month,
@@ -290,6 +316,7 @@ class _MonthGrid extends StatelessWidget {
 // AND AN AMBER BAND BEHIND THE 3 REMINDER DAYS
 class _DayCell extends StatelessWidget {
   const _DayCell({
+    required this.height,
     required this.day,
     required this.column,
     required this.inThisMonth,
@@ -301,6 +328,7 @@ class _DayCell extends StatelessWidget {
     required this.onPicked,
   });
 
+  final double height;
   final DateTime day;
   final int column; // 0 = SUNDAY, 6 = SATURDAY
   final bool inThisMonth;
@@ -373,7 +401,7 @@ class _DayCell extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 44,
+      height: height,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -382,8 +410,8 @@ class _DayCell extends StatelessWidget {
             onTap: canPick ? () => onPicked(day) : null,
             customBorder: const CircleBorder(),
             child: Container(
-              width: 38,
-              height: 38,
+              width: height - 6,
+              height: height - 6,
               alignment: Alignment.center,
               decoration: circle,
               child: Text(

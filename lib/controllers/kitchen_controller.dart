@@ -96,6 +96,9 @@ class KitchenController extends ChangeNotifier {
     }
   }
 
+  // EVERY BUDDY IN THE HOUSEHOLD, OLDEST FIRST (FOR THE AVATARS)
+  List<Member> get members => _members.values.toList();
+
   // THE NAMES OF THE OTHER BUDDIES ("Bea and Carlo")
   List<String> get otherBuddyNames {
     final myUid = _session.user?.uid;
@@ -170,26 +173,30 @@ class KitchenController extends ChangeNotifier {
     return StoragePlace.values;
   }
 
-  // THE ITEM THE BUDDY SHOULD POINT AT: THE ONE CLOSEST TO EXPIRING
-  PantryItem? get mostUrgentItem {
-    PantryItem? mostUrgent;
-    for (final item in _items) {
-      final days = item.daysLeft;
-      if (days == null || days > FreshnessRules.reminderDays) {
-        continue;
+  // USE SOON: ITEMS WITHIN 3 DAYS OF THEIR DATE (OR PAST IT), SOONEST FIRST
+  // ITEMS THAT ARE USED UP ARE LEFT OUT, THERE IS NOTHING LEFT TO EAT
+  List<PantryItem> get useSoonItems {
+    final today = DateTime.now();
+    final soon = _items.where((item) {
+      if (item.isOut) {
+        return false;
       }
-      if (mostUrgent == null || days < mostUrgent.daysLeft!) {
-        mostUrgent = item;
+      return FreshnessRules.needsUsingSoon(item.expiryDate, today);
+    }).toList();
+    soon.sort((first, second) {
+      final byDays = first.daysLeft!.compareTo(second.daysLeft!);
+      if (byDays != 0) {
+        return byDays;
       }
-    }
-    return mostUrgent;
+      return first.name.toLowerCase().compareTo(second.name.toLowerCase());
+    });
+    return soon;
   }
 
-  // HOW MANY ITEMS NEED USING IN THE NEXT 3 DAYS
-  int get useSoonCount {
-    return _items.where((item) {
-      return FreshnessRules.needsUsingSoon(item.expiryDate, DateTime.now());
-    }).length;
+  // THE ITEM THE BUDDY SHOULD POINT AT: THE ONE CLOSEST TO EXPIRING
+  PantryItem? get mostUrgentItem {
+    final soon = useSoonItems;
+    return soon.isEmpty ? null : soon.first;
   }
 
   void setFilter(StoragePlace? place) {
@@ -223,6 +230,11 @@ class KitchenController extends ChangeNotifier {
   // UNDO A QUICK UPDATE BY SAVING THE ITEM AS IT WAS
   void putBack(PantryItem oldItem) {
     _save(oldItem);
+  }
+
+  // SAVE A CHANGED ITEM (USED BY RESTOCK ON SHOPPING)
+  void updateItem(PantryItem item) {
+    _save(item);
   }
 
   // DELETE IN CRUD: REMOVE FROM KITCHEN

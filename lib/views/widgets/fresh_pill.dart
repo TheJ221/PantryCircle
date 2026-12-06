@@ -7,10 +7,16 @@ import '../theme/app_text.dart';
 // THE ROUND FRESHNESS TAG, FOR EXAMPLE "● 2 days" IN AMBER
 // GREEN, AMBER AND RED ONLY EVER MEAN FRESHNESS
 class FreshPill extends StatelessWidget {
-  const FreshPill({super.key, required this.freshness, required this.label});
+  const FreshPill({
+    super.key,
+    required this.freshness,
+    required this.label,
+    this.small = false,
+  });
 
   final Freshness freshness;
   final String label;
+  final bool small; // THE TINY ONE INSIDE THE USE SOON GLANCE CARD
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +45,8 @@ class FreshPill extends StatelessWidget {
 
     // 2 - A DOT AND THE LABEL IN A PILL
     return Container(
-      height: 26,
-      padding: const EdgeInsets.only(left: 9, right: 10),
+      height: small ? 22 : 26,
+      padding: EdgeInsets.only(left: small ? 7 : 9, right: small ? 8 : 10),
       decoration: BoxDecoration(
         color: softColor,
         borderRadius: BorderRadius.circular(999),
@@ -53,8 +59,13 @@ class FreshPill extends StatelessWidget {
             height: 7,
             decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
-          Text(label, style: AppText.caption.copyWith(color: textColor)),
+          SizedBox(width: small ? 4 : 6),
+          Text(
+            label,
+            style: (small ? AppText.micro : AppText.caption).copyWith(
+              color: textColor,
+            ),
+          ),
         ],
       ),
     );

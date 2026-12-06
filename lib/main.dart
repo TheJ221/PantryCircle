@@ -7,6 +7,7 @@ import 'controllers/item_form_controller.dart';
 import 'controllers/kitchen_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/setup_controller.dart';
+import 'controllers/shopping_controller.dart';
 import 'firebase_options.dart';
 import 'models/auth_service.dart';
 import 'models/pantry_database.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
     pantryDatabase,
     sessionController,
   );
+  final shoppingController = ShoppingController(kitchenController);
   final itemFormController = ItemFormController(
     pantryDatabase,
     sessionController,
@@ -44,6 +46,7 @@ Future<void> main() async {
     session: sessionController,
     setup: setupController,
     kitchen: kitchenController,
+    shopping: shoppingController,
     itemForm: itemFormController,
   );
 

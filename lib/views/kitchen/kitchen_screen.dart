@@ -9,13 +9,14 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../theme/chunky_box.dart';
 import '../widgets/buddy_bubble.dart';
+import '../widgets/glance_cards.dart';
 import '../widgets/invite_card.dart';
 import '../widgets/item_row.dart';
 import '../widgets/step_progress.dart';
 import '../widgets/undo_snack_bar.dart';
 import 'item_sheet.dart';
 
-// 08 KITCHEN: THE BUDDY, SEARCH, FILTER CHIPS AND THE LIVE ITEM LIST
+// 08 KITCHEN: THE BUDDY, THE GLANCE CARDS, SEARCH, FILTER CHIPS AND THE LIVE ITEM LIST
 // (READ IN CRUD). AN EMPTY KITCHEN SHOWS THE "Set up your kitchen" CARD
 class KitchenScreen extends StatelessWidget {
   const KitchenScreen({
@@ -24,12 +25,18 @@ class KitchenScreen extends StatelessWidget {
     required this.kitchen,
     required this.onAddItem,
     required this.onEditItem,
+    required this.onOpenUseSoon,
+    required this.onOpenShopping,
+    required this.onOpenHousehold,
   });
 
   final SessionController session;
   final KitchenController kitchen;
   final VoidCallback onAddItem;
   final ValueChanged<PantryItem> onEditItem;
+  final VoidCallback onOpenUseSoon;
+  final VoidCallback onOpenShopping;
+  final VoidCallback onOpenHousehold;
 
   // OPEN THE INVITE CODE IN A SHEET FROM THE BOTTOM
   void _showInviteSheet(BuildContext context) {
@@ -187,8 +194,19 @@ class KitchenScreen extends StatelessWidget {
             ),
           );
         }
-        // 4 - ITEMS: SEARCH, FILTER CHIPS AND ONE SECTION PER PLACE
+        // 4 - ITEMS: GLANCE CARDS, SEARCH, FILTER CHIPS AND ONE SECTION PER PLACE
         else {
+          children.add(
+            GlanceCards(
+              useSoon: kitchen.useSoonItems,
+              toBuyCount: kitchen.lowCount,
+              members: kitchen.members,
+              onUseSoon: onOpenUseSoon,
+              onToBuy: onOpenShopping,
+              onBuddies: onOpenHousehold,
+            ),
+          );
+          children.add(const SizedBox(height: 18));
           children.add(_SearchBox(onChanged: kitchen.setSearch));
           children.add(const SizedBox(height: 14));
           children.add(_FilterChips(kitchen: kitchen));

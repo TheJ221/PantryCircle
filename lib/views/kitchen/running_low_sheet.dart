@@ -18,6 +18,7 @@ Future<int?> showRunningLowSheet(
     backgroundColor: AppColors.surface,
     showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true, // A TALL SHEET STOPS BELOW THE STATUS BAR
     builder: (sheetContext) {
       return RunningLowSheet(item: item, otherBuddyNames: otherBuddyNames);
     },

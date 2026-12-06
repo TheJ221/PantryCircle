@@ -21,8 +21,7 @@ class ItemFormController extends ChangeNotifier {
   StoragePlace storage = StoragePlace.fridge;
   String quantityText = '1';
   String restockAtText = '0';
-  DateTime? expiryDate;
-  bool noExpiryDate = false;
+  DateTime? expiryDate; // NULL = NO EXPIRY DATE (THE DEFAULT)
 
   // ERRORS ONLY SHOW AFTER THE FIRST "Save item" PRESS
   bool _showErrors = false;
@@ -40,7 +39,6 @@ class ItemFormController extends ChangeNotifier {
     quantityText = '1';
     restockAtText = '0';
     expiryDate = null;
-    noExpiryDate = false;
     _showErrors = false;
   }
 
@@ -53,7 +51,6 @@ class ItemFormController extends ChangeNotifier {
     quantityText = '${item.quantity}';
     restockAtText = '${item.restockAt}';
     expiryDate = item.expiryDate;
-    noExpiryDate = item.expiryDate == null;
     _showErrors = false;
   }
 
@@ -84,10 +81,9 @@ class ItemFormController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // FROM THE CALENDAR SHEET
-  void expiryChanged(DateTime? date, bool noDate) {
-    expiryDate = noDate ? null : date;
-    noExpiryDate = noDate;
+  // FROM THE CALENDAR SHEET (NULL WHEN IT WAS SAVED WITH NO DATE)
+  void expiryChanged(DateTime? date) {
+    expiryDate = date;
     notifyListeners();
   }
 
@@ -104,13 +100,6 @@ class ItemFormController extends ChangeNotifier {
   // NUMBER ERRORS SHOW RIGHT AWAY, BECAUSE THE BOX IS BEING TYPED IN
   String? get quantityError => ItemValidation.checkNumber(quantityText);
   String? get restockAtError => ItemValidation.checkNumber(restockAtText);
-
-  String? get expiryError {
-    if (!_showErrors) {
-      return null;
-    }
-    return ItemValidation.checkExpiryDate(expiryDate, noExpiryDate);
-  }
 
   // "Goes on Shopping when 1 is left", OR NULL WHILE A NUMBER IS MISSING
   String? get restockHint {
@@ -142,8 +131,6 @@ class ItemFormController extends ChangeNotifier {
       category: category,
       quantityText: quantityText,
       restockAtText: restockAtText,
-      expiryDate: expiryDate,
-      noExpiryDate: noExpiryDate,
     );
     final householdId = _session.household?.id;
     final uid = _session.user?.uid;
@@ -160,7 +147,7 @@ class ItemFormController extends ChangeNotifier {
       storage: storage,
       quantity: int.parse(quantityText.trim()),
       restockAt: int.parse(restockAtText.trim()),
-      expiryDate: noExpiryDate ? null : expiryDate,
+      expiryDate: expiryDate,
       opened: _editing?.opened ?? false,
       addedBy: _editing?.addedBy ?? uid,
       updatedBy: uid,

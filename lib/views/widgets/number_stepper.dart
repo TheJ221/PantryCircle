@@ -15,6 +15,7 @@ class NumberStepper extends StatefulWidget {
     required this.label,
     this.large = false,
     this.hasError = false,
+    this.unit = 'left',
   });
 
   final String value;
@@ -22,6 +23,7 @@ class NumberStepper extends StatefulWidget {
   final String label; // "Quantity", READ OUT BY SCREEN READERS
   final bool large; // THE BIG ONE ON THE ITEM SHEET
   final bool hasError;
+  final String unit; // THE WORD UNDER THE NUMBER: "left" OR "in total"
 
   @override
   State<NumberStepper> createState() => _NumberStepperState();
@@ -118,7 +120,7 @@ class _NumberStepperState extends State<NumberStepper> {
         shownNumber,
         style: widget.large ? AppText.numberL : AppText.titleM,
       );
-      final unitText = Text('left', style: AppText.caption);
+      final unitText = Text(widget.unit, style: AppText.caption);
       number = Semantics(
         button: true,
         label: '${widget.label}: $shownNumber. Tap to type a number',

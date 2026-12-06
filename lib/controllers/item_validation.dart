@@ -43,13 +43,7 @@ class ItemValidation {
     return null;
   }
 
-  // EXPIRY DATE: PICK ONE, UNLESS "NO EXPIRY DATE" IS SWITCHED ON
-  static String? checkExpiryDate(DateTime? expiryDate, bool noExpiryDate) {
-    if (!noExpiryDate && expiryDate == null) {
-      return 'Pick a date';
-    }
-    return null;
-  }
+  // (THE EXPIRY DATE IS OPTIONAL: NO DATE MEANS IT DOES NOT EXPIRE)
 
   // TRUE WHEN EVERY FIELD OF THE FORM IS FINE
   static bool canSave({
@@ -57,14 +51,11 @@ class ItemValidation {
     required ItemCategory? category,
     required String quantityText,
     required String restockAtText,
-    required DateTime? expiryDate,
-    required bool noExpiryDate,
   }) {
     return checkName(nameText) == null &&
         checkCategory(category) == null &&
         checkNumber(quantityText) == null &&
-        checkNumber(restockAtText) == null &&
-        checkExpiryDate(expiryDate, noExpiryDate) == null;
+        checkNumber(restockAtText) == null;
   }
 
   // HINT UNDER RESTOCK AT: SAYS WHAT WILL HAPPEN BEFORE YOU SAVE
