@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'app_routes.dart';
+import 'controllers/item_form_controller.dart';
+import 'controllers/kitchen_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/setup_controller.dart';
-import 'views/kitchen/kitchen_screen.dart';
+import 'views/add_item/item_form_screen.dart';
+import 'views/home_shell.dart';
 import 'views/setup/household_choice_screen.dart';
 import 'views/setup/household_ready_screen.dart';
 import 'views/setup/join_household_screen.dart';
@@ -17,10 +20,18 @@ class PantryCircleApp extends StatelessWidget {
     super.key,
     required this.session,
     required this.setup,
+    required this.kitchen,
+    required this.itemForm,
   });
 
   final SessionController session;
   final SetupController setup;
+  final KitchenController kitchen;
+  final ItemFormController itemForm;
+
+  Widget _homeShell() {
+    return HomeShell(session: session, kitchen: kitchen, itemForm: itemForm);
+  }
 
   // SIGNED OUT -> WELCOME, NO HOUSEHOLD YET -> SETUP, OTHERWISE -> KITCHEN
   Widget _firstScreen() {
@@ -30,7 +41,7 @@ class PantryCircleApp extends StatelessWidget {
     if (!session.hasHousehold) {
       return HouseholdChoiceScreen(session: session);
     }
-    return KitchenScreen(session: session);
+    return _homeShell();
   }
 
   @override
@@ -47,7 +58,8 @@ class PantryCircleApp extends StatelessWidget {
         AppRoutes.joinHousehold: (context) => JoinHouseholdScreen(setup: setup),
         AppRoutes.householdReady: (context) =>
             HouseholdReadyScreen(session: session),
-        AppRoutes.kitchen: (context) => KitchenScreen(session: session),
+        AppRoutes.kitchen: (context) => _homeShell(),
+        AppRoutes.itemForm: (context) => ItemFormScreen(form: itemForm),
       },
     );
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
+import 'controllers/item_form_controller.dart';
+import 'controllers/kitchen_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/setup_controller.dart';
 import 'firebase_options.dart';
@@ -25,6 +27,14 @@ Future<void> main() async {
   // GIVE DATA SOURCES TO CONTROLLERS
   final sessionController = SessionController(authService, pantryDatabase);
   final setupController = SetupController(pantryDatabase, sessionController);
+  final kitchenController = KitchenController(
+    pantryDatabase,
+    sessionController,
+  );
+  final itemFormController = ItemFormController(
+    pantryDatabase,
+    sessionController,
+  );
 
   // FIND OUT WHO IS SIGNED IN, SO RETURNING BUDDIES SKIP SETUP
   await sessionController.start();
@@ -33,6 +43,8 @@ Future<void> main() async {
   final pantryApp = PantryCircleApp(
     session: sessionController,
     setup: setupController,
+    kitchen: kitchenController,
+    itemForm: itemFormController,
   );
 
   // START APP

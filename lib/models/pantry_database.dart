@@ -4,12 +4,14 @@ import 'app_user.dart';
 import 'household.dart';
 import 'invite_code.dart';
 import 'member.dart';
+import 'pantry_item.dart';
 
 // EVERY FIRESTORE READ AND WRITE IN THE APP
 //
 // users/{uid}
 // households/{householdId}
 // households/{householdId}/members/{uid}
+// households/{householdId}/items/{itemId}
 // inviteCodes/{code}
 class PantryDatabase {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -171,6 +173,66 @@ class PantryDatabase {
     await _users.doc(uid).update({'hidesKitchenSetup': hides});
   }
 
+  // ITEMS
+  //
+  // OFFLINE NOTE: FIRESTORE SAVES EVERY WRITE ON THE PHONE FIRST AND SENDS IT
+  // WHEN THERE IS A CONNECTION. THE FUTURE ONLY FINISHES WHEN THE SERVER SAYS
+  // OK, SO SCREENS DON'T WAIT FOR IT. THE LIVE LIST SHOWS THE CHANGE RIGHT AWAY.
+
+  CollectionReference<Map<String, dynamic>> _items(String householdId) {
+    return _households.doc(householdId).collection('items');
+  }
+
+  // THE LIVE ITEM LIST OF ONE HOUSEHOLD. A NEW LIST ARRIVES EVERY TIME ANY
+  // BUDDY CHANGES AN ITEM, OR WHEN A CHANGE ON THIS PHONE REACHES THE SERVER
+  Stream<ItemsUpdate> watchItems(String householdId) {
+    return _items(householdId).snapshots(includeMetadataChanges: true).map((
+      snapshot,
+    ) {
+      final items = snapshot.docs
+          .map((document) => PantryItem.fromMap(document.id, document.data()))
+          .toList();
+      return ItemsUpdate(
+        items: items,
+        waitingToSync: snapshot.metadata.hasPendingWrites,
+      );
+    });
+  }
+
+  // CREATE: A NEW ITEM GETS A NEW DOCUMENT ID
+  Future<void> addItem(String householdId, PantryItem item) {
+    return _items(householdId).doc().set({
+      ...item.toMap(),
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // UPDATE: SAVE EVERY FIELD OF AN EDITED ITEM
+  Future<void> saveItem(String householdId, PantryItem item) {
+    return _items(householdId).doc(item.id).update({
+      ...item.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // DELETE: REMOVE FROM KITCHEN
+  Future<void> deleteItem(String householdId, String itemId) {
+    return _items(householdId).doc(itemId).delete();
+  }
+
+  // UNDO A DELETE: PUT THE SAME ITEM BACK WITH THE SAME ID
+  Future<void> restoreItem(String householdId, PantryItem item) {
+    final createdAt = item.createdAt;
+    return _items(householdId).doc(item.id).set({
+      ...item.toMap(),
+      'createdAt': createdAt == null
+          ? FieldValue.serverTimestamp()
+          : Timestamp.fromDate(createdAt),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   // KEEP MAKING CODES UNTIL ONE IS NOT TAKEN
   Future<String> _newUnusedInviteCode() async {
     while (true) {
@@ -181,4 +243,12 @@ class PantryDatabase {
       }
     }
   }
+}
+
+// ONE UPDATE OF THE LIVE ITEM LIST
+class ItemsUpdate {
+  const ItemsUpdate({required this.items, required this.waitingToSync});
+
+  final List<PantryItem> items;
+  final bool waitingToSync; // TRUE WHILE A CHANGE IS ONLY SAVED ON THIS PHONE
 }

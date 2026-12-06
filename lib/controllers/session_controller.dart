@@ -50,6 +50,7 @@ class SessionController extends ChangeNotifier {
       _user = null;
       _household = null;
     }
+    notifyListeners();
   }
 
   // CONTINUE WITH GOOGLE. RETURNS TRUE WHEN THE USER IS SIGNED IN
