@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "501329086909",
+    "project_id": "pantrycircle-420",
+    "storage_bucket": "pantrycircle-420.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:501329086909:android:416c83255b1c7c054cead4",
+        "android_client_info": {
+          "package_name": "edu.ust.group7.pantry_circle"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBookglculZGC-C0AofX-hqM2jgDuUdZcs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
