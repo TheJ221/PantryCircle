@@ -185,6 +185,21 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                         date: form.expiryDate,
                         onPressed: _pickExpiryDate,
                       ),
+                      const SizedBox(height: 12),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(form.sharingLabel, style: AppText.label),
+                        subtitle: form.canChangeSharing
+                            ? Text(
+                                'Let roommates know this food is yours.',
+                                style: AppText.caption,
+                              )
+                            : null,
+                        value: form.isPersonal,
+                        onChanged: form.canChangeSharing
+                            ? form.justMineChanged
+                            : null,
+                      ),
                     ],
                   ),
                 ),

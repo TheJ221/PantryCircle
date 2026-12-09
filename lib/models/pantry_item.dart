@@ -15,6 +15,7 @@ class PantryItem {
   final int restockAt; // GOES ON SHOPPING AT OR BELOW THIS NUMBER
   final DateTime? expiryDate; // NULL = NO EXPIRY DATE
   final bool opened;
+  final String? personalOwnerUid; // NULL = SHARED FOOD
   final String addedBy; // USER ID
   final String updatedBy; // USER ID
   final DateTime? createdAt; // SET BY THE FIRESTORE SERVER
@@ -29,6 +30,7 @@ class PantryItem {
     required this.restockAt,
     this.expiryDate,
     this.opened = false,
+    this.personalOwnerUid,
     this.addedBy = '',
     this.updatedBy = '',
     this.createdAt,
@@ -78,6 +80,7 @@ class PantryItem {
       restockAt: restockAt ?? this.restockAt,
       expiryDate: removeExpiryDate ? null : (expiryDate ?? this.expiryDate),
       opened: opened ?? this.opened,
+      personalOwnerUid: personalOwnerUid,
       addedBy: addedBy ?? this.addedBy,
       updatedBy: updatedBy ?? this.updatedBy,
       createdAt: createdAt,
@@ -101,8 +104,28 @@ class PantryItem {
       'restockAt': restockAt,
       'expiryDate': expiryTimestamp,
       'opened': opened,
+      'personalOwnerUid': personalOwnerUid,
       'addedBy': addedBy,
       'updatedBy': updatedBy,
+    };
+  }
+
+  // Stock updates omit ownership, even when saving an old snapshot for Undo.
+  Map<String, dynamic> toUpdateMap({PantryItem? beforeSharingEdit}) {
+    final fields = toMap()..remove('personalOwnerUid');
+    if (beforeSharingEdit == null) {
+      return fields;
+    }
+
+    // A tag edit must not roll back stock changes that arrived while editing.
+    final before = beforeSharingEdit.toMap();
+    fields.removeWhere(
+      (key, value) => key == 'updatedBy' || before[key] == value,
+    );
+    return {
+      ...fields,
+      if (fields.isNotEmpty) 'updatedBy': updatedBy,
+      'personalOwnerUid': personalOwnerUid,
     };
   }
 
@@ -123,6 +146,7 @@ class PantryItem {
       restockAt: data['restockAt'] as int? ?? 0,
       expiryDate: expiryTimestamp?.toDate(),
       opened: data['opened'] as bool? ?? false,
+      personalOwnerUid: data['personalOwnerUid'] as String?,
       addedBy: data['addedBy'] as String? ?? '',
       updatedBy: data['updatedBy'] as String? ?? '',
       createdAt: createdTimestamp?.toDate(),

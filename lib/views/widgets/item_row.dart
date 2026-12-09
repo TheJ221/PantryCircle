@@ -17,6 +17,7 @@ class ItemRow extends StatelessWidget {
     this.onPressed,
     this.detail,
     this.trailing,
+    this.personalLabel,
     this.tagBesideName = false,
   });
 
@@ -24,6 +25,7 @@ class ItemRow extends StatelessWidget {
   final VoidCallback? onPressed; // NULL = NOT TAPPABLE
   final String? detail; // "1 left · Bea" IN PLACE OF "1 left"
   final Widget? trailing; // IN PLACE OF THE FRESHNESS PILL
+  final String? personalLabel;
   final bool tagBesideName; // SHOPPING SHOWS "Milk LOW" ON ONE LINE
 
   @override
@@ -51,6 +53,7 @@ class ItemRow extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
+    final ownerLabel = personalLabel;
 
     // 3 - THE ROW
     return InkWell(
@@ -119,6 +122,10 @@ class ItemRow extends StatelessWidget {
                       if (tagWidget != null && tagOnOwnLine) ...[
                         const SizedBox(height: 4),
                         tagWidget,
+                      ],
+                      if (ownerLabel != null) ...[
+                        const SizedBox(height: 4),
+                        LabelTag.personal(ownerLabel),
                       ],
                     ],
                   );

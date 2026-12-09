@@ -12,6 +12,7 @@ Final project for ICS26011 Applications Development and Emerging Technologies 3 
 | Feature | What it does |
 |---|---|
 | Shared inventory | The Kitchen tab lists every Fridge and Pantry item. Changes reach every buddy's phone in real time, and search and filters keep the list quick to scan. |
+| Personal food | Turn on **Just mine** in Add or Edit. Roommates see who the food is for in Kitchen, Use soon, Shopping and the item details. |
 | Quantity and expiry tracking | Each item has an amount, a restock alert and an optional expiry date. Freshness pills count down the days, and Use soon groups what is due within 3 days. |
 | Quick status updates | − and +, Opened, Running low, Used up and Remove from kitchen save at once, with Undo on the toast. |
 | Automatic shopping list | Anything at or below its restock alert appears on everyone's Shopping list. Restock sets the new amount and date and takes it off for everyone. |
@@ -47,7 +48,7 @@ users/{uid}                          name, email, householdIds, currentHousehold
 households/{householdId}             name, inviteCode, createdBy, memberIds, createdAt
 households/{householdId}/members     name, color, joinedAt
 households/{householdId}/items       name, category, storage, quantity, restockAt, expiryDate,
-                                     opened, addedBy, updatedBy, createdAt, updatedAt
+                                     opened, personalOwnerUid (optional), addedBy, updatedBy, createdAt, updatedAt
 inviteCodes/{code}                   householdId
 ```
 

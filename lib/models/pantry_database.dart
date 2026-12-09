@@ -248,11 +248,17 @@ class PantryDatabase {
     });
   }
 
-  // UPDATE: SAVE EVERY FIELD OF AN EDITED ITEM
-  Future<void> saveItem(String householdId, PantryItem item) {
+  // A tag-only edit does not count as stock activity on Shopping or the bell.
+  Future<void> saveItem(
+    String householdId,
+    PantryItem item, {
+    PantryItem? beforeSharingEdit,
+  }) {
+    final fields = item.toUpdateMap(beforeSharingEdit: beforeSharingEdit);
     return _items(householdId).doc(item.id).update({
-      ...item.toMap(),
-      'updatedAt': FieldValue.serverTimestamp(),
+      ...fields,
+      if (fields.containsKey('updatedBy'))
+        'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 

@@ -43,6 +43,7 @@ Future<void> main() async {
   final itemFormController = ItemFormController(
     pantryDatabase,
     sessionController,
+    kitchenController,
   );
 
   // FIND OUT WHO IS SIGNED IN, SO RETURNING BUDDIES SKIP SETUP

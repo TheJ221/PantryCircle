@@ -7,6 +7,7 @@ import '../../models/freshness_rules.dart';
 import '../../models/pantry_item.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../widgets/label_tag.dart';
 import '../widgets/number_stepper.dart';
 import '../widgets/undo_snack_bar.dart';
 import 'running_low_sheet.dart';
@@ -112,6 +113,7 @@ class ItemSheet extends StatelessWidget {
         if (item == null) {
           return const SizedBox(height: 120);
         }
+        final ownerLabel = kitchen.personalLabelFor(item.personalOwnerUid);
 
         // "Restock alert at 1 left" OR "On Shopping now"
         var restockLine = 'Restock alert at ${item.restockAt} left';
@@ -168,6 +170,10 @@ class ItemSheet extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (ownerLabel != null) ...[
+                            const SizedBox(height: 4),
+                            LabelTag.personal(ownerLabel),
+                          ],
                         ],
                       ),
                     ),

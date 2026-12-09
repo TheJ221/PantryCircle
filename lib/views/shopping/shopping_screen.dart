@@ -125,6 +125,7 @@ class ShoppingScreen extends StatelessWidget {
             rows.add(
               ItemRow(
                 item: item,
+                personalLabel: shopping.personalLabelFor(item.personalOwnerUid),
                 detail: _detailFor(item),
                 tagBesideName: true,
                 trailing: ChunkyButton(
