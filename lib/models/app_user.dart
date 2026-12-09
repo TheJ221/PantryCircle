@@ -7,6 +7,7 @@ class AppUser {
   final List<String> householdIds; // EVERY HOUSEHOLD THEY BELONG TO
   final String? currentHouseholdId; // THE KITCHEN SHOWING RIGHT NOW
   final bool hidesKitchenSetup; // TRUE AFTER "Skip" ON THE SET UP CARD
+  final bool seenKitchenTips; // TRUE AFTER "Got it" ON THE TIPS CARD
 
   const AppUser({
     required this.uid,
@@ -15,6 +16,7 @@ class AppUser {
     this.householdIds = const [],
     this.currentHouseholdId,
     this.hidesKitchenSetup = false,
+    this.seenKitchenTips = false,
   });
 
   // NEW USERS GO THROUGH SETUP FIRST
@@ -26,6 +28,7 @@ class AppUser {
     String? currentHouseholdId,
     bool clearCurrentHousehold = false, // AFTER LEAVING THE LAST HOUSEHOLD
     bool? hidesKitchenSetup,
+    bool? seenKitchenTips,
   }) {
     return AppUser(
       uid: uid,
@@ -36,6 +39,7 @@ class AppUser {
           ? null
           : (currentHouseholdId ?? this.currentHouseholdId),
       hidesKitchenSetup: hidesKitchenSetup ?? this.hidesKitchenSetup,
+      seenKitchenTips: seenKitchenTips ?? this.seenKitchenTips,
     );
   }
 
@@ -47,6 +51,7 @@ class AppUser {
       'householdIds': householdIds,
       'currentHouseholdId': currentHouseholdId,
       'hidesKitchenSetup': hidesKitchenSetup,
+      'seenKitchenTips': seenKitchenTips,
     };
   }
 
@@ -64,6 +69,7 @@ class AppUser {
           .toList(),
       currentHouseholdId: data['currentHouseholdId'] as String?,
       hidesKitchenSetup: data['hidesKitchenSetup'] as bool? ?? false,
+      seenKitchenTips: data['seenKitchenTips'] as bool? ?? false,
     );
   }
 }

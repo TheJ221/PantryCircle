@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../theme/chunky_box.dart';
 import '../widgets/buddy_bubble.dart';
+import '../widgets/chunky_button.dart';
 import '../widgets/empty_picture.dart';
 import '../widgets/glance_cards.dart';
 import '../widgets/invite_card.dart';
@@ -189,9 +190,10 @@ class KitchenScreen extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final showSetup = !user.hidesKitchenSetup;
+        final showTips = !user.seenKitchenTips;
         final buddy = _buddy(showSetup);
 
-        // 1 - THE TOP: HOUSEHOLD SWITCHER AND BELL, TITLE AND THE BUDDY
+        // 1 - THE TOP: HOUSEHOLD SWITCHER AND BELL, TITLE, THE BUDDY AND TIPS
         final children = <Widget>[
           header,
           Text('Kitchen', style: AppText.display),
@@ -201,6 +203,19 @@ class KitchenScreen extends StatelessWidget {
             child: KeyedSubtree(key: ValueKey(buddy.message), child: buddy),
           ),
           const SizedBox(height: 20),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: showTips
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: _TipsCard(
+                      onGotIt: () => session.setSeenKitchenTips(true),
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ];
 
         // 2 - STILL LOADING: A SPINNER
@@ -610,6 +625,89 @@ class _EmptyKitchen extends StatelessWidget {
           badgeColor: AppColors.brandPrimary,
         ),
       ),
+    );
+  }
+}
+
+// "Quick tips": THREE NUMBERED TIPS FROM THE BUDDY, DISMISSED BY "Got it"
+class _TipsCard extends StatelessWidget {
+  const _TipsCard({required this.onGotIt});
+
+  final VoidCallback onGotIt;
+
+  static const _tips = [
+    'Tap any item for quick updates: Opened, Running low or Used up.',
+    'Ate one? Tap \u22121 on its row.',
+    'Low food goes on Shopping by itself, for every buddy.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: chunkyBox(radius: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 1 - SMALL EXCITED BUDDY AND TITLE
+          Row(
+            children: [
+              SvgPicture.asset('assets/buddy/excited.svg', height: 36),
+              const SizedBox(width: 10),
+              Expanded(child: Text('Quick tips', style: AppText.titleS)),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // 2 - THE THREE NUMBERED TIPS
+          for (var index = 0; index < _tips.length; index++) ...[
+            if (index > 0) const SizedBox(height: 10),
+            _TipRow(number: index + 1, text: _tips[index]),
+          ],
+          const SizedBox(height: 16),
+
+          // 3 - DISMISS BUTTON
+          ChunkyButton(
+            label: 'Got it',
+            style: ChunkyButtonStyle.soft,
+            large: false,
+            fullWidth: true,
+            onPressed: onGotIt,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ONE NUMBERED TIP ROW INSIDE THE TIPS CARD
+class _TipRow extends StatelessWidget {
+  const _TipRow({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppColors.brandSoft,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            '$number',
+            style: AppText.caption.copyWith(color: AppColors.brandInk),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: AppText.bodyM)),
+      ],
     );
   }
 }
