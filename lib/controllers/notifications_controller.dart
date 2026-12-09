@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pantry_item.dart';
 import 'kitchen_controller.dart';
@@ -30,23 +31,43 @@ class Notice {
 class NotificationsController extends ChangeNotifier {
   NotificationsController(this._kitchen) {
     _kitchen.addListener(notifyListeners);
+    _loadSeenKeys();
   }
 
   final KitchenController _kitchen;
 
   static const int activityDays = 3;
   static const int mostActivity = 8;
+  static const String _prefsKey = 'seen_notification_keys';
 
-  // THE NOTICES ALREADY SEEN ON THIS PHONE (THE RED DOT HIDES FOR THESE)
+  // THE NOTICES ALREADY SEEN ON THIS PHONE
   final Set<String> _seenKeys = {};
+  bool _isLoaded = false;
+
+  Future<void> _loadSeenKeys() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_prefsKey) ?? [];
+    _seenKeys.addAll(saved);
+    _isLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _saveSeenKeys() async {
+    final prefs = await SharedPreferences.getInstance();
+    // Keep only keys that still exist in current notices so storage stays clean
+    final activeKeys = notices.map((n) => n.key).toSet();
+    _seenKeys.retainAll(activeKeys);
+    await prefs.setStringList(_prefsKey, _seenKeys.toList());
+  }
 
   // EVERY NOTICE: REMINDERS FIRST (SOONEST FIRST), THEN ACTIVITY (NEWEST FIRST)
   List<Notice> get notices {
     return [..._reminders(), ..._activity()];
   }
 
-  // THE RED DOT ON THE BELL: SOMETHING NEW SINCE THE SHEET WAS LAST OPENED
+  // THE RED DOT ON THE BELL: HIDE UNTIL PREFS LOAD SO IT DOESN'T FLASH ON STARTUP
   bool get hasUnseen {
+    if (!_isLoaded) return false;
     return notices.any((notice) => !_seenKeys.contains(notice.key));
   }
 
@@ -54,6 +75,7 @@ class NotificationsController extends ChangeNotifier {
   void markAllSeen() {
     _seenKeys.addAll(notices.map((notice) => notice.key));
     notifyListeners();
+    _saveSeenKeys();
   }
 
   // REMINDERS: EVERY ITEM ON USE SOON

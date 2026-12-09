@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+
 import '../../app_routes.dart';
 import '../../controllers/setup_controller.dart';
 import '../widgets/chunky_button.dart';
@@ -62,7 +63,6 @@ class _NameHouseholdScreenState extends State<NameHouseholdScreen> {
               label: 'Household name',
               controller: _nameController,
               hint: 'e.g. Unit 3B',
-              helper: 'You can change this later.',
               error: widget.setup.nameError,
               autofocus: true,
               onChanged: (text) => widget.setup.nameChanged(),
