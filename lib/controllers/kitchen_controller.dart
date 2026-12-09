@@ -167,6 +167,12 @@ class KitchenController extends ChangeNotifier {
     return _members[uid]?.name ?? 'a buddy';
   }
 
+  String? personalLabelFor(String? ownerUid) {
+    if (ownerUid == null) return null;
+    if (ownerUid == _session.user?.uid) return 'Just mine';
+    return 'For ${nameOf(ownerUid)} only';
+  }
+
   // FINDING ITEMS
 
   PantryItem? itemById(String itemId) {
@@ -261,7 +267,7 @@ class KitchenController extends ChangeNotifier {
   }
 
   // QUICK UPDATES (UPDATE IN CRUD)
-  // EACH ONE SAVES THE WHOLE ITEM WITH "updatedBy" SET TO THE CURRENT USER
+  // EACH ONE SETS "updatedBy" TO THE CURRENT USER
 
   // ± ON THE ITEM SHEET, RUNNING LOW AND USED UP
   // RETURNS TRUE WHEN THE ITEM HAS JUST GONE ON SHOPPING

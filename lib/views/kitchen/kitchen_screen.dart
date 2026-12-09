@@ -241,6 +241,7 @@ class KitchenScreen extends StatelessWidget {
               _PlaceSection(
                 place: place,
                 items: placeItems,
+                kitchen: kitchen,
                 onItemPressed: (item) => _openItem(context, item),
               ),
             );
@@ -444,11 +445,13 @@ class _PlaceSection extends StatelessWidget {
   const _PlaceSection({
     required this.place,
     required this.items,
+    required this.kitchen,
     required this.onItemPressed,
   });
 
   final StoragePlace place;
   final List<PantryItem> items;
+  final KitchenController kitchen;
   final ValueChanged<PantryItem> onItemPressed;
 
   @override
@@ -468,7 +471,13 @@ class _PlaceSection extends StatelessWidget {
         );
       }
       final item = items[index];
-      rows.add(ItemRow(item: item, onPressed: () => onItemPressed(item)));
+      rows.add(
+        ItemRow(
+          item: item,
+          personalLabel: kitchen.personalLabelFor(item.personalOwnerUid),
+          onPressed: () => onItemPressed(item),
+        ),
+      );
     }
 
     // 2 - TITLE, THEN THE CARD

@@ -155,6 +155,7 @@ class UseSoonScreen extends StatelessWidget {
               children.add(
                 _GroupCard(
                   items: group.items,
+                  kitchen: kitchen,
                   onItemPressed: (item) {
                     showItemSheet(
                       context,
@@ -207,9 +208,14 @@ class _GroupHeading extends StatelessWidget {
 
 // THE ITEMS FOR ONE DAY: "1 left · Fridge" AND AN ARROW TO OPEN THE SHEET
 class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.items, required this.onItemPressed});
+  const _GroupCard({
+    required this.items,
+    required this.kitchen,
+    required this.onItemPressed,
+  });
 
   final List<PantryItem> items;
+  final KitchenController kitchen;
   final ValueChanged<PantryItem> onItemPressed;
 
   @override
@@ -231,6 +237,7 @@ class _GroupCard extends StatelessWidget {
       rows.add(
         ItemRow(
           item: item,
+          personalLabel: kitchen.personalLabelFor(item.personalOwnerUid),
           detail: '${item.quantity} left · ${item.storage.label}',
           trailing: const Icon(
             Icons.chevron_right_rounded,

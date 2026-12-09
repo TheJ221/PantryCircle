@@ -23,6 +23,8 @@ class ShoppingController extends ChangeNotifier {
   bool get justRestocked => _justRestocked;
   String get householdName => _kitchen.householdName;
   List<String> get otherBuddyNames => _kitchen.otherBuddyNames;
+  String? personalLabelFor(String? ownerUid) =>
+      _kitchen.personalLabelFor(ownerUid);
 
   // THE ITEMS TO BUY: USED UP FIRST, THEN THE FEWEST LEFT, THEN A TO Z
   List<PantryItem> get toBuy {

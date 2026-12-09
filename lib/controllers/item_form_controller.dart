@@ -5,16 +5,22 @@ import '../models/pantry_database.dart';
 import '../models/pantry_item.dart';
 import '../models/storage_place.dart';
 import 'item_validation.dart';
+import 'kitchen_controller.dart';
 import 'session_controller.dart';
 
 // THE ADD ITEM AND EDIT ITEM FORM: WHAT IS FILLED IN, AND THE ERRORS TO SHOW
 class ItemFormController extends ChangeNotifier {
-  ItemFormController(this._database, this._session);
+  ItemFormController(this._database, this._session, this._kitchen) {
+    _kitchen.addListener(_followSharing);
+  }
 
   final PantryDatabase _database;
   final SessionController _session;
+  final KitchenController _kitchen;
 
   PantryItem? _editing; // NULL WHEN ADDING A NEW ITEM
+  String? _savedOwnerUid;
+  String? _personalOwnerUid;
 
   String nameText = '';
   ItemCategory? category;
@@ -29,10 +35,17 @@ class ItemFormController extends ChangeNotifier {
   bool get isEditing => _editing != null;
   String get title => isEditing ? 'Edit item' : 'Add item';
   String get saveLabel => isEditing ? 'Save changes' : 'Save item';
+  bool get isPersonal => _personalOwnerUid != null;
+  bool get canChangeSharing =>
+      !isPersonal || _personalOwnerUid == _session.user?.uid;
+  String get sharingLabel =>
+      _kitchen.personalLabelFor(_personalOwnerUid) ?? 'Just mine';
 
   // START A BLANK FORM
   void startAdding() {
     _editing = null;
+    _savedOwnerUid = null;
+    _personalOwnerUid = null;
     nameText = '';
     category = null;
     storage = StoragePlace.fridge;
@@ -45,6 +58,8 @@ class ItemFormController extends ChangeNotifier {
   // START A FORM FILLED WITH AN ITEM
   void startEditing(PantryItem item) {
     _editing = item;
+    _savedOwnerUid = item.personalOwnerUid;
+    _personalOwnerUid = item.personalOwnerUid;
     nameText = item.name;
     category = item.category;
     storage = item.storage;
@@ -52,6 +67,18 @@ class ItemFormController extends ChangeNotifier {
     restockAtText = '${item.restockAt}';
     expiryDate = item.expiryDate;
     _showErrors = false;
+  }
+
+  void _followSharing() {
+    final editing = _editing;
+    if (editing == null) return;
+    final latest = _kitchen.itemById(editing.id);
+    // A roommate can mark the food while this form has unsaved edits.
+    if (latest != null && latest.personalOwnerUid != _savedOwnerUid) {
+      _savedOwnerUid = latest.personalOwnerUid;
+      _personalOwnerUid = latest.personalOwnerUid;
+    }
+    notifyListeners(); // The owner's display name may have just loaded, too.
   }
 
   // CHANGES FROM THE SCREEN
@@ -68,6 +95,12 @@ class ItemFormController extends ChangeNotifier {
 
   void storageChanged(StoragePlace newStorage) {
     storage = newStorage;
+    notifyListeners();
+  }
+
+  void justMineChanged(bool value) {
+    if (!canChangeSharing) return;
+    _personalOwnerUid = value ? _session.user?.uid : null;
     notifyListeners();
   }
 
@@ -149,6 +182,7 @@ class ItemFormController extends ChangeNotifier {
       restockAt: int.parse(restockAtText.trim()),
       expiryDate: expiryDate,
       opened: _editing?.opened ?? false,
+      personalOwnerUid: _personalOwnerUid,
       addedBy: _editing?.addedBy ?? uid,
       updatedBy: uid,
     );
@@ -156,7 +190,13 @@ class ItemFormController extends ChangeNotifier {
     // 3 - SAVE IT (NOT AWAITED, SO IT WORKS OFFLINE TOO)
     Future<void> saving;
     if (isEditing) {
-      saving = _database.saveItem(householdId, item);
+      saving = _database.saveItem(
+        householdId,
+        item,
+        beforeSharingEdit: _personalOwnerUid != _savedOwnerUid
+            ? _editing
+            : null,
+      );
     } else {
       saving = _database.addItem(householdId, item);
     }
@@ -164,5 +204,11 @@ class ItemFormController extends ChangeNotifier {
       debugPrint('SAVING ITEM FAILED: $error');
     });
     return item.name;
+  }
+
+  @override
+  void dispose() {
+    _kitchen.removeListener(_followSharing);
+    super.dispose();
   }
 }

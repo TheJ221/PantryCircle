@@ -4,13 +4,17 @@ import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 
 // THE SMALL CAPITAL-LETTER TAGS FROM FIGMA
-enum TagKind { opened, low, out, fridge, pantry }
+enum TagKind { opened, low, out, fridge, pantry, personal }
 
 // A SMALL TAG SUCH AS "LOW" OR "OPENED"
 class LabelTag extends StatelessWidget {
-  const LabelTag({super.key, required this.kind});
+  const LabelTag({super.key, required this.kind}) : _label = null;
+  const LabelTag.personal(String label, {super.key})
+    : kind = TagKind.personal,
+      _label = label;
 
   final TagKind kind;
+  final String? _label;
 
   @override
   Widget build(BuildContext context) {
@@ -33,21 +37,26 @@ class LabelTag extends StatelessWidget {
       case TagKind.pantry:
         background = AppColors.pantrySoft;
         textColor = AppColors.pantryInk;
+      case TagKind.personal:
+        background = AppColors.brandSoft;
+        textColor = AppColors.brandInk;
     }
 
-    // 2 - THE KIND'S NAME IN CAPITALS
+    // Keep status tags compact and allow a buddy's name to wrap.
     return Container(
-      height: 20,
+      constraints: _label == null
+          ? const BoxConstraints.tightFor(height: 20)
+          : const BoxConstraints(minHeight: 20),
       padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(6),
       ),
-      // widthFactor 1 KEEPS THE TAG AS NARROW AS ITS WORD
       child: Center(
         widthFactor: 1,
+        heightFactor: 1,
         child: Text(
-          kind.name.toUpperCase(),
+          _label ?? kind.name.toUpperCase(),
           style: AppText.micro.copyWith(color: textColor),
         ),
       ),
