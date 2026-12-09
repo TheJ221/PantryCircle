@@ -245,6 +245,25 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  // "Got it" ON THE TIPS CARD HIDES IT, "?" IN THE HEADER BRINGS IT BACK
+  Future<void> setSeenKitchenTips(bool seen) async {
+    final currentUser = _user;
+    if (currentUser == null) {
+      return;
+    }
+
+    // 1 - CHANGE THE SCREEN RIGHT AWAY
+    _user = currentUser.copyWith(seenKitchenTips: seen);
+    notifyListeners();
+
+    // 2 - SAVE IT (FIRESTORE KEEPS IT AND SENDS IT LATER IF OFFLINE)
+    try {
+      await _database.setSeenKitchenTips(currentUser.uid, seen);
+    } catch (error) {
+      debugPrint('SAVING TIPS CARD CHOICE FAILED: $error');
+    }
+  }
+
   // LOAD THE USER'S PROFILE (OR MAKE ONE) AND THEIR CURRENT KITCHEN
   Future<void> _loadUserAndHousehold(User firebaseUser) async {
     // 1 - LOAD THE PROFILE, OR SAVE A NEW ONE ON FIRST SIGN-IN

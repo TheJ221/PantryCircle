@@ -159,8 +159,8 @@ class _HomeShellState extends State<HomeShell> {
     ).pushNamedAndRemoveUntil(AppRoutes.choice, (route) => false);
   }
 
-  // THE TOP OF EVERY TAB: "Unit 3B ▾" AND THE BELL
-  Widget _header() {
+  // THE TOP OF EVERY TAB: "Unit 3B ▾" AND THE BELL (PLUS "?" ON KITCHEN)
+  Widget _header({VoidCallback? onHelp}) {
     return ListenableBuilder(
       listenable: Listenable.merge([widget.session, widget.notifications]),
       builder: (context, child) {
@@ -169,6 +169,7 @@ class _HomeShellState extends State<HomeShell> {
           hasUnseen: widget.notifications.hasUnseen,
           onSwitchHousehold: _openHouseholds,
           onNotifications: _openNotifications,
+          onHelp: onHelp,
         );
       },
     );
@@ -194,7 +195,9 @@ class _HomeShellState extends State<HomeShell> {
             onOpenUseSoon: _openUseSoon,
             onOpenShopping: () => _showTab(1),
             onOpenHousehold: () => _showTab(2),
-            header: _header(),
+            header: _header(
+              onHelp: () => widget.session.setSeenKitchenTips(false),
+            ),
           ),
           ShoppingScreen(
             shopping: widget.shopping,

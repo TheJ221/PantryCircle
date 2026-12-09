@@ -204,6 +204,11 @@ class PantryDatabase {
     await _users.doc(uid).update({'hidesKitchenSetup': hides});
   }
 
+  // REMEMBER WHETHER THE BUDDY TIPS CARD HAS BEEN SEEN
+  Future<void> setSeenKitchenTips(String uid, bool seen) async {
+    await _users.doc(uid).update({'seenKitchenTips': seen});
+  }
+
   // ITEMS
   //
   // OFFLINE NOTE: FIRESTORE SAVES EVERY WRITE ON THE PHONE FIRST AND SENDS IT
