@@ -98,6 +98,25 @@ class KitchenScreen extends StatelessWidget {
     );
   }
 
+  // 1 - TAKE ONE FROM A KITCHEN ROW, WITH A WAY TO UNDO IT
+  void _takeOne(BuildContext context, PantryItem item) {
+    final newQuantity = item.quantity - 1;
+    final wentOnShopping = kitchen.changeQuantity(item, newQuantity);
+    final String message;
+    if (newQuantity == 0) {
+      message = '${item.name} is used up, so it’s on Shopping now';
+    } else if (wentOnShopping) {
+      message = '${item.name} is low, so it’s on Shopping now';
+    } else {
+      message = '${item.name} now has $newQuantity left';
+    }
+    showUndoSnackBar(
+      ScaffoldMessenger.of(context),
+      message: message,
+      onUndo: () => kitchen.putBack(item),
+    );
+  }
+
   // WHAT THE BUDDY SAYS, FROM THE LIVE LIST
   BuddyBubble _buddy(bool showSetup) {
     // 0 - OFFLINE: SAY THAT CHANGES ARE SAFE ON THE PHONE
@@ -243,6 +262,7 @@ class KitchenScreen extends StatelessWidget {
                 items: placeItems,
                 kitchen: kitchen,
                 onItemPressed: (item) => _openItem(context, item),
+                onTakeOne: (item) => _takeOne(context, item),
               ),
             );
             children.add(const SizedBox(height: 18));
@@ -447,12 +467,14 @@ class _PlaceSection extends StatelessWidget {
     required this.items,
     required this.kitchen,
     required this.onItemPressed,
+    required this.onTakeOne,
   });
 
   final StoragePlace place;
   final List<PantryItem> items;
   final KitchenController kitchen;
   final ValueChanged<PantryItem> onItemPressed;
+  final ValueChanged<PantryItem> onTakeOne;
 
   @override
   Widget build(BuildContext context) {
@@ -476,6 +498,7 @@ class _PlaceSection extends StatelessWidget {
           item: item,
           personalLabel: kitchen.personalLabelFor(item.personalOwnerUid),
           onPressed: () => onItemPressed(item),
+          onTakeOne: () => onTakeOne(item),
         ),
       );
     }

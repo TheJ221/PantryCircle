@@ -19,6 +19,7 @@ class ItemRow extends StatelessWidget {
     this.trailing,
     this.personalLabel,
     this.tagBesideName = false,
+    this.onTakeOne,
   });
 
   final PantryItem item;
@@ -27,6 +28,7 @@ class ItemRow extends StatelessWidget {
   final Widget? trailing; // IN PLACE OF THE FRESHNESS PILL
   final String? personalLabel;
   final bool tagBesideName; // SHOPPING SHOWS "Milk LOW" ON ONE LINE
+  final VoidCallback? onTakeOne;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +135,35 @@ class ItemRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
+
+            // 4 - TAKE ONE, ONLY WHEN THIS ROW ALLOWS IT
+            if (onTakeOne != null && item.quantity > 0) ...[
+              Semantics(
+                button: true,
+                label: 'Take one ${item.name}',
+                child: Tooltip(
+                  message: 'Take one ${item.name}',
+                  child: Material(
+                    color: AppColors.surface,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: AppColors.inkPrimary, width: 2),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onTakeOne,
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Center(
+                          child: Text('−1', style: AppText.label),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
 
             // FRESHNESS (OR A BUTTON, OR AN ARROW)
             trailing ??
